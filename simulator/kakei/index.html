@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家計の見直しシミュレーター｜YORU+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: 静かで上品、余白を大切に。夜の落ち着き（YORU＋）。数字は正直に、言い方はやわらかく
+   IDEA: 人生の後半を一本の時間軸に。働く時間が終わってから、年金と資産で歩く道のりを見せる
+   PICTURE: 年ごとの「生活費」と「年金」の重なり棒グラフ（すき間が準備したいお金）＋資産残高のライン
+   COLOUR and TYPE: チャコールグレー・ブロンズゴールド・白（YORU＋ロゴ）。Shippori Mincho B1＋Cormorant Garamond＋Zen Kaku Gothic New
+   LAYOUT: ロゴ中央の白い見出し、結論の数字、左に入力・右に大きなグラフと年金の概算 */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#19191c);--card:light-dark(#ffffff,#232327);--ink:light-dark(#2f2f33,#ececee);--sub:light-dark(#77767c,#a9a8ae);--line:light-dark(#e4e1da,#36363b);--navy:light-dark(#4a4a4f,#d6d6da);--gold:light-dark(#8c6a35,#c9a56a);--goldbg:light-dark(#f3eee4,#2c2924);--warn:light-dark(#a24b3f,#e08a7c);--exp:light-dark(#cfcdd2,#4a4a50);--pen:light-dark(#a88550,#c9a56a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho B1",serif;font-weight:600;letter-spacing:.04em}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#fbfaf7;color:#2f2f33;text-align:center;padding-top:clamp(28px,4vw,52px);border-bottom:1px solid #e4e1da}
+.logo{display:block;margin:0 auto 18px;width:clamp(130px,16vw,170px);height:auto}
+header h1{margin:0;word-break:keep-all;font-size:clamp(24px,3.6vw,36px);line-height:1.3;text-wrap:balance;color:#3a3a3f;letter-spacing:.12em}
+.rule{width:56px;height:1px;background:#8c6a35;margin:16px auto 14px;position:relative}
+.rule::after{content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);background:#fbfaf7;padding:0 8px;color:#8c6a35;font:400 18px/1 "Cormorant Garamond",serif}
+header p{margin:0 auto;max-width:58ch;color:#6b6a70;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:1px;margin-top:28px;background:#3a3a3f;border-radius:4px;overflow:hidden;text-align:left}
+.kpi{background:#4a4a4f;color:#fff;padding:18px 20px}
+.kpi b{display:block;font-family:"Cormorant Garamond","Shippori Mincho B1",serif;font-weight:600;font-size:clamp(28px,3.6vw,38px);line-height:1.1;white-space:nowrap;margin:4px 0 2px}
+.kpi span{font-size:13px;color:#d9d8dc;letter-spacing:.04em}
+.kpi small{display:block;font-size:12px;color:#bdbcc2}
+.kpi.gold b{color:#d8b77a}
+.kpis.end{display:none;margin-top:20px}
+@media(max-width:900px){.kpis.top{display:none}.kpis.end{display:grid;grid-template-columns:minmax(0,1fr)}}
+.endnote{margin-top:14px}
+@media(max-width:600px){.kpi{padding:14px}.kpi b{font-size:24px}}
+.grid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+.card h2{font-size:19px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.card h3{font-size:16px;margin:20px 0 6px;color:var(--gold)}
+label{display:block;font-size:14px;color:var(--sub);margin-top:8px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:#4a4a4f}
+.chk small{display:block;color:var(--sub)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.pri{background:var(--navy);color:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--navy);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--card)}
+.person{border:1px solid var(--line);border-radius:4px;padding:14px;margin-top:12px;border-top:3px solid var(--pc)}
+.person h3{margin-top:0}
+.penbox{background:var(--goldbg);border-radius:4px;padding:10px 12px;margin-top:10px;font-size:14px}
+.penbox b{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--gold)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.msg{background:var(--goldbg);border-radius:4px;border-left:2px solid var(--gold);padding:14px 16px;margin-top:14px}
+.msg p{margin:.3em 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.neg{color:var(--warn)}
+.note{font-size:13px;color:var(--sub)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--navy);min-height:32px}
+footer{font-size:13px;color:var(--sub)}
+.scroll{overflow-x:auto}
+.pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+
+/* 家計の見直し用 */
+.hint{font-size:13px;color:var(--sub);margin:2px 0 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px;font-size:13px;color:var(--sub)}
+.steps span{border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 44px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.erow .nm{font-size:15px;line-height:1.35}
+.erow .nm small{display:block;font-size:12px;color:var(--sub)}
+.erow input{min-height:40px;padding:4px 6px;text-align:right}
+.ehead{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 44px;gap:6px;font-size:12px;color:var(--sub);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.ehead span{text-align:center}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.star{min-height:40px;padding:0;font-size:20px;line-height:1;border-color:var(--line);color:var(--line)}
+.star[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:var(--goldbg)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 74px 90px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow input,.srow select{min-height:40px;padding:4px 6px}
+.srow input{text-align:right}
+.bars{display:grid;gap:10px}
+.bar .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar .lab b{font-weight:500}
+.bar .lab span{white-space:nowrap;color:var(--sub)}
+.track{position:relative;height:18px;background:var(--bg);border-radius:2px;margin-top:3px;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.track .now{background:var(--exp)}
+.track .aft{background:var(--pen);top:6px;bottom:6px}
+.track .guide{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--navy)}
+.cal12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin-top:8px}
+.cal12 div{background:var(--pen);border-radius:2px 2px 0 0;min-height:2px;position:relative}
+.cal12lab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--sub);text-align:center;margin-top:4px}
+.prio{list-style:none;padding:0;margin:0;counter-reset:p}
+.prio li{counter-increment:p;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative}
+.prio li::before{content:counter(p);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:600 16px/1 "Cormorant Garamond",serif}
+.prio b{display:block}
+.prio span{font-size:14px;color:var(--sub)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
+.flow div{background:var(--card);padding:10px 12px}
+.flow small{display:block;font-size:12px;color:var(--sub)}
+.flow b{font-family:"Cormorant Garamond",serif;font-size:24px;white-space:nowrap}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px;align-items:center;margin-top:8px}
+.krow select{min-height:44px}
+.pos{color:var(--ok)}.negc{color:var(--warn)}
+@media(max-width:600px){.erow,.ehead{grid-template-columns:minmax(0,1fr) 70px 70px 40px}.flow{grid-template-columns:minmax(0,1fr)}}
+.sitebar{background:#fbfaf7;border-bottom:1px solid #e4e1da;position:sticky;top:0;z-index:20}
+.sitebar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 max(4vw,16px)}
+.sitebar a{color:#4a4a4f;text-decoration:none;font-size:13px}
+.sitebar .home{display:flex;align-items:center;gap:8px;font-family:"Cormorant Garamond",serif;font-size:18px;letter-spacing:.3em;color:#2f2f33}
+.sitebar .home img{width:28px;height:28px;object-fit:contain}
+.sitebar .home b{color:#8c6a35;font-weight:500;letter-spacing:0;margin-left:-.25em}
+.sitebar nav a{margin-left:14px}
+.cta{background:#4a4a4f;color:#f7f6f3;border-radius:6px;padding:28px 22px;text-align:center;margin-top:24px;border:1px solid #8c6a35}
+.cta h2{font-size:20px;margin:0 0 8px}
+.cta p{color:#ddd4c4;font-size:14px;margin:0 0 18px}
+.cta a{display:inline-block;background:#f7f6f3;color:#2f2f33;font-weight:700;text-decoration:none;border-radius:40px;padding:14px 28px}
+footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="sitebar"><div class="wrap">
+  <a class="home" href="../../"><img src="../../assets/mark.png" alt="">YORU<b>+</b></a>
+  <nav><a href="../">シミュレーター</a><a href="../../seminar/">セミナー</a></nav>
+</div></div>
+<header class="band"><div class="wrap">
+  <img class="logo" alt="YORU＋" src="../../assets/logo_full.png">
+  <h1>家計の<wbr>見直し<wbr>シミュレーター</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p>家計簿がなくても大丈夫。だいたいの金額で入れるだけで、「本当の毎月の収支」と「どこから見直すと効きやすいか」が見えてきます。</p>
+  <div class="kpis top" id="kpisTop"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="grid">
+  <section aria-label="入力">
+    <div class="card">
+      <h2>1. 収入</h2>
+      <div class="seg" role="group" aria-label="世帯"><button type="button" data-hh="single">単身</button><button type="button" data-hh="family">夫婦・家族</button></div>
+      <div class="row2">
+        <div><label for="inc">毎月の手取り（万円）</label><input id="inc" type="number" min="0" step="0.5" inputmode="decimal"></div>
+        <div><label for="bonus">ボーナスの手取り（年・万円）</label><input id="bonus" type="number" min="0" step="1" inputmode="decimal"></div>
+      </div>
+      <p class="hint">夫婦なら2人分の合計。児童手当は下で自動計算するので、ここには含めないでください。</p>
+      <h3>お子さん（児童手当を自動計算）</h3>
+      <div id="kids"></div>
+      <div class="pats"><button type="button" id="addKid">＋ お子さんを追加</button></div>
+      <div class="penbox" id="jidou"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>2. 毎月の支出</h2>
+      <p class="hint" style="margin:-4px 0 10px">最初に入っている金額は例です。万円単位、だいたいで大丈夫です。わからない項目は「目安で埋める」を押してから直してください。<br>☆を付けた項目は「大切にしたいお金」として、見直し候補から外します。</p>
+      <div class="ehead"><span style="text-align:left">項目</span><span>いま</span><span>見直し後</span><span>大切</span></div>
+      <div id="rows"></div>
+      <div class="pats"><button type="button" id="fillGuide">空欄を目安で埋める</button><button type="button" id="copyNow">見直し後を「いま」に戻す</button></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>3. 年に何回かの支出（特別費）</h2>
+      <p class="hint" style="margin:-4px 0 10px">毎月は出ないけれど、毎年かかるお金。ここが抜けると「毎月黒字なのに貯まらない」の原因になりやすいところです。</p>
+      <div id="spec"></div>
+      <div class="pats"><button type="button" id="addSpec">＋ 項目を追加</button></div>
+    </div>
+  </section>
+
+  <section aria-label="結果">
+    <div class="card">
+      <h2>本当の毎月の収支</h2>
+      <div class="flow" id="flow"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>項目ごとのバランス</h2>
+      <div class="legend"><span><i style="background:var(--exp)"></i>いま</span><span><i style="background:var(--pen)"></i>見直し後</span><span><i style="background:var(--navy);width:3px"></i>目安</span></div>
+      <div class="bars" id="bars"></div>
+      <p class="note">目安は手取りに対する一般的な割合（保険は平均の保険料）です。暮らし方で変わるので、超えていても悪いわけではありません。</p>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>見直すなら、ここから</h2>
+      <p class="note" style="margin-top:0">一度見直すと効果が続く「固定費」を先に、目安との差が大きい順に並べています。☆の項目は入りません。</p>
+      <ol class="prio" id="prio"></ol>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>特別費のカレンダー</h2>
+      <p class="note" style="margin-top:0">何月にまとまったお金が出るか。月割りにして毎月とり分けておくと、出る月にあわてずにすみます。</p>
+      <div class="cal12" id="cal12"></div><div class="cal12lab" id="cal12lab"></div>
+      <div class="pats"><button type="button" class="pri" id="copy">結果をテキストでコピー</button><span class="note" id="copied" aria-live="polite"></span></div>
+    </div>
+
+    <div class="msg endnote" id="next"></div>
+    <div class="kpis end" id="kpisEnd"></div>
+  </section>
+</div>
+
+<div class="cta">
+  <h2>この結果をもとに、あなた専用のプランを</h2>
+  <p>「わが家の家計、どこから見直せばいい？」と思ったら、気軽にご相談ください。<br>初回60分・無料・Zoomオンライン</p>
+  <a href="https://line.me/R/oaMessage/@248skrtp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87">LINEで個別相談する</a>
+</div>
+
+<footer style="margin-top:24px">
+  <p>※ 入力した内容は、この端末のブラウザの中だけに保存されます。送信はされません。目安の割合は、FPが示す支出割合の一例（単身・家族）を項目に合わせて当てはめたものです。「通信」と「車・交通」は、交通・通信の目安8%を3%と5%に分けた参考値です。保険の目安は平均の年間払込保険料を12で割った額です。</p>
+  <p>出典：価格.com保険「支出割合の目安」（単身・夫婦と子ども）／生命保険文化センター「2024年度 生命保険に関する全国実態調査」（2人以上世帯の年間払込保険料 平均35.3万円）・「2025年度 生活保障に関する調査」（個人の年間払込保険料 平均17.1万円）／こども家庭庁「児童手当制度のご案内」（2024年10月分から：0〜2歳 月1.5万円、3歳〜高校生年代 月1万円、第3子以降 月3万円。所得制限なし。第3子は、親が経済的に負担している22歳の年度末までの子から数える）</p>
+  <p><a href="../../">YORU+ トップへ戻る</a></p>
+  <p style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.3em;color:var(--navy)">YORU<span style="color:var(--gold)">+</span></p>
+</footer>
+</div></main>
+
+<script>
+{
+const KEY='kakeiSim.v1';
+/* 項目: id, 名前, 補足, 固定費か, 目安%(単身), 目安%(家族), 見直しのヒント */
+const CATS=[
+ ['house','住まい','家賃・ローン・管理費',1,25,21,'更新や借り換えのタイミングで、条件を比べてみる'],
+ ['util','水道光熱','電気・ガス・水道',1,5,5,'電気・ガスの契約先やプランを比べてみる'],
+ ['tel','通信','スマホ・ネット',1,3,3,'家族全員のスマホのプランと使っている量を並べてみる'],
+ ['ins','保険','生命・医療・学資など',1,null,null,'保障の重なりや、今の家族に合っているかを確認する'],
+ ['sub','サブスク・定期購入','動画・アプリ・ジム・定期便',1,0,0,'1年使っていないものがないか、明細で探してみる'],
+ ['car','車・交通','ガソリン・駐車場・ローン・定期代',1,5,5,'車の保険・使い方・台数を見直してみる'],
+ ['edu','教育','学費・塾・習い事',0,0,4,'子どもと一緒に「本当に続けたいもの」を話してみる'],
+ ['food','食費','外食・コンビニ含む',0,14,20,'週の予算を決めて、外食の回数を家族で決める'],
+ ['daily','日用品','洗剤・消耗品・家具家電',0,2,3,'まとめ買いの量と、買う場所を決めておく'],
+ ['cloth','被服・美容','服・美容院・化粧品',0,5,4,'季節ごとの予算を決めておく'],
+ ['fun','趣味・娯楽・交際','レジャー・交際費',0,10,4,'楽しみの優先順位をつけて、メリハリをつける'],
+ ['med','医療','通院・薬',0,2,3,'ジェネリックや、かかりつけを決めておく'],
+ ['etc','こづかい・その他','使いみちが不明なお金も',0,14,8,'こづかいは定額にして、残りの「なんとなく」を減らす'],
+ ['save','先取り貯蓄・積立','預金・NISA・iDeCoなど',0,15,20,'']
+];
+const GRADES=[[0,'0歳'],[1,'1歳'],[2,'2歳'],[3,'3歳・年少'],[4,'4歳・年中'],[5,'5歳・年長'],[6,'小学1年'],[7,'小学2年'],[8,'小学3年'],[9,'小学4年'],[10,'小学5年'],[11,'小学6年'],[12,'中学1年'],[13,'中学2年'],[14,'中学3年'],[15,'高校1年（高校生年代）'],[16,'高校2年'],[17,'高校3年'],[19,'19〜22歳（学費・仕送りなどを負担中）'],[99,'社会人・23歳以上']];
+/* 児童手当（2024年10月〜）：0〜2歳 月1.5万円、3歳〜高校生年代 月1万円、第3子以降は月3万円。
+   第3子の数え方は、22歳の年度末までの子を年上から数える（大学生年代も「数」に入る）。 */
+function jidou(){
+  const ks=S.kids.map((g,i)=>({g,i})).filter(k=>k.g<=21).sort((a,b)=>b.g-a.g);
+  const per=Array(S.kids.length).fill(0);
+  ks.forEach((k,n)=>{if(k.g<=17)per[k.i]=n>=2?3:(k.g<=2?1.5:1)});
+  return{per,total:per.reduce((a,b)=>a+b,0)};
+}
+const INS_AVG={single:17.1/12,family:35.3/12};
+const SPEC0=[['自動車税・車検',4,5],['固定資産税',12,6],['帰省・旅行',15,8],['冠婚葬祭・お祝い',6,3],['誕生日・クリスマス',5,12],['家電・家具の買い替え',8,9],['年払いの保険・年会費',5,1]];
+const def=()=>({hh:'family',inc:40,bonus:20,kids:[7,3],
+  now:{house:9,util:2.4,tel:1.8,ins:3.5,sub:0.8,car:2.5,edu:2.5,food:8,daily:1.2,cloth:1.5,fun:1.5,med:0.8,etc:2.5,save:2},
+  aft:null,star:{edu:true},spec:SPEC0.map(([n,v,m])=>({n,v,m}))});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.now)S=def();
+if(!S.aft)S.aft={...S.now};
+if(!S.kids)S.kids=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>(Math.round(v*10)/10).toLocaleString(undefined,{maximumFractionDigits:1});
+const man=v=>{const r=Math.round(v*10)/10;return (r<0?'−':'')+f1(Math.abs(r))+'万円'};
+const yen=v=>Math.round(v*10000).toLocaleString()+'円';
+const guide=(c)=>{const id=c[0];if(id==='ins')return INS_AVG[S.hh];const p=S.hh==='single'?c[4]:c[5];return p==null?null:S.inc*p/100};
+
+/* ---- 入力 ---- */
+function renderRows(){
+  $('rows').innerHTML=CATS.map(c=>{const[id,n,sub,fix]=c;const st=!!S.star[id];const v=S.now[id],a=S.aft[id];
+    return `<div class="erow"><div class="nm">${n}${fix?'<span class="tag">固定費</span>':''}<small>${sub}</small></div>
+     <input data-col="now" data-id="${id}" type="number" min="0" step="0.1" inputmode="decimal" value="${v??''}" aria-label="${n} いま（万円）">
+     <input data-col="aft" data-id="${id}" type="number" min="0" step="0.1" inputmode="decimal" value="${a??''}" aria-label="${n} 見直し後（万円）">
+     ${id==='save'?'<span></span>':`<button type="button" class="star" data-star="${id}" aria-pressed="${st}" aria-label="${n}を大切にしたいお金にする">${st?'★':'☆'}</button>`}</div>`}).join('');
+}
+function renderSpec(){
+  const mo=[...Array(12)].map((_,i)=>[i+1,(i+1)+'月']);
+  $('spec').innerHTML=`<div class="srow" style="font-size:12px;color:var(--sub)"><span>項目</span><span style="text-align:center">年額(万円)</span><span style="text-align:center">出る月</span></div>`+
+   S.spec.map((s,i)=>`<div class="srow"><input data-sp="${i}" data-k="n" value="${esc(s.n)}" style="text-align:left" aria-label="特別費の項目名">
+    <input data-sp="${i}" data-k="v" type="number" min="0" step="1" inputmode="decimal" value="${s.v}" aria-label="${esc(s.n)} 年額">
+    <select data-sp="${i}" data-k="m" aria-label="${esc(s.n)} 出る月">${mo.map(([v,t])=>`<option value="${v}"${v==s.m?' selected':''}>${t}</option>`).join('')}</select></div>`).join('');
+}
+document.querySelectorAll('[data-hh]').forEach(b=>b.onclick=()=>{S.hh=b.dataset.hh;update()});
+function renderKids(){
+  const J=jidou();
+  $('kids').innerHTML=S.kids.map((g,i)=>`<div class="krow"><select data-kid="${i}" aria-label="${i+1}人目の学年">${GRADES.map(([v,t])=>`<option value="${v}"${v===g?' selected':''}>${i+1}人目：${t}</option>`).join('')}</select><button type="button" data-delkid="${i}">削除</button></div>`).join('');
+  $('addKid').hidden=S.kids.length>=6;
+}
+$('kids').addEventListener('change',e=>{const i=e.target.dataset.kid;if(i==null)return;S.kids[+i]=+e.target.value;update()});
+$('kids').addEventListener('click',e=>{const i=e.target.dataset.delkid;if(i==null)return;S.kids.splice(+i,1);renderKids();update()});
+$('addKid').onclick=()=>{S.kids.push(0);renderKids();update()};
+$('inc').value=S.inc;$('bonus').value=S.bonus;
+$('inc').oninput=e=>{S.inc=Math.max(0,+e.target.value||0);update()};
+$('bonus').oninput=e=>{S.bonus=Math.max(0,+e.target.value||0);update()};
+$('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.col)return;const v=t.value===''?null:Math.max(0,+t.value||0);
+  const prev=S.now[t.dataset.id];S[t.dataset.col][t.dataset.id]=v;
+  if(t.dataset.col==='now'&&(S.aft[t.dataset.id]==null||S.aft[t.dataset.id]===prev)){S.aft[t.dataset.id]=v;const o=$('rows').querySelector(`[data-col="aft"][data-id="${t.dataset.id}"]`);if(o)o.value=v??''}
+  update()});
+$('rows').addEventListener('click',e=>{const id=e.target.dataset.star;if(!id)return;S.star[id]=!S.star[id];e.target.setAttribute('aria-pressed',S.star[id]);e.target.textContent=S.star[id]?'★':'☆';update()});
+$('fillGuide').onclick=()=>{for(const c of CATS){if(S.now[c[0]]==null||S.now[c[0]]===''){const g=guide(c);S.now[c[0]]=g==null?0:Math.round(g*10)/10;S.aft[c[0]]=S.now[c[0]]}}renderRows();update()};
+$('copyNow').onclick=()=>{S.aft={...S.now};renderRows();update()};
+$('spec').addEventListener('input',e=>{const t=e.target;if(t.dataset.sp==null)return;const s=S.spec[+t.dataset.sp];if(t.dataset.k==='n')s.n=t.value;else s[t.dataset.k]=Math.max(0,+t.value||0);update()});
+$('spec').addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='m'){S.spec[+t.dataset.sp].m=+t.value;update()}});
+$('addSpec').onclick=()=>{S.spec.push({n:'その他',v:0,m:1});renderSpec();update()};
+
+/* ---- 計算 ---- */
+function calc(){
+  const sum=o=>CATS.reduce((a,c)=>a+(+o[c[0]]||0),0);
+  const spend=o=>sum(o)-(+o.save||0);
+  const J=jidou(),INC=S.inc+J.total;
+  const specY=S.spec.reduce((a,s)=>a+(+s.v||0),0),specM=specY/12,bonusM=S.bonus/12;
+  const r=(o)=>{const sp=spend(o),sv=+o.save||0;const surface=INC-sp-sv;const real=INC+bonusM-sp-sv-specM;return{sp,sv,surface,real,saveRate:INC+bonusM>0?(sv+Math.max(0,real))/(INC+bonusM)*100:0}};
+  const now=r(S.now),aft=r(S.aft);
+  const saving=(now.sp-aft.sp);
+  const fixNow=CATS.filter(c=>c[3]).reduce((a,c)=>a+(+S.now[c[0]]||0),0);
+  const starSum=CATS.filter(c=>S.star[c[0]]).reduce((a,c)=>a+(+S.now[c[0]]||0),0);
+  return{now,aft,saving,specY,specM,bonusM,fixNow,starSum,J,INC};
+}
+
+/* ---- 描画 ---- */
+function update(){
+  save();
+  document.querySelectorAll('[data-hh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hh===S.hh));
+  const R=calc();
+  $('jidou').innerHTML=S.kids.length?`児童手当（自動計算）<br><b>月 ${man(R.J.total)}</b><br><span class="note">${S.kids.map((g,i)=>`${i+1}人目 ${R.J.per[i]?man(R.J.per[i]):'対象外'}`).join('／')}。2か月分ずつ年6回の支給を、月あたりにしています。手取りと合わせて <b style="font-size:inherit;font-family:inherit">月${man(R.INC)}</b> で計算します。</span>`:'<span class="note">お子さんを追加すると、児童手当が自動で入ります。</span>';
+  const kp=`<div class="kpi"><span>本当の毎月の収支（いま）</span><b>${R.now.real>=0?'+':''}${man(R.now.real)}</b><small>特別費・ボーナスを月割りして計算</small></div>
+   <div class="kpi"><span>見直し後の毎月の収支</span><b>${R.aft.real>=0?'+':''}${man(R.aft.real)}</b><small>先取り貯蓄 ${man(+S.aft.save||0)} とは別に</small></div>
+   <div class="kpi gold"><span>見直しで浮くお金</span><b>${R.saving>0?'月'+man(R.saving):'—'}</b><small>${R.saving>0?`1年で${man(R.saving*12)}／10年で${man(R.saving*120)}`:'「見直し後」の欄を変えると出ます'}</small></div>`;
+  $('kpisTop').innerHTML=kp;$('kpisEnd').innerHTML=kp;
+  const cls=v=>v>=0?'pos':'negc';
+  $('flow').innerHTML=`<div><small>毎月の手取り${R.J.total?'＋児童手当':''} − 毎月の支出・貯蓄</small><b class="${cls(R.now.surface)}">${R.now.surface>=0?'+':''}${man(R.now.surface)}</b><small>ふだん感じている収支</small></div>
+   <div><small>＋ ボーナス月割り − 特別費月割り</small><b>${R.bonusM-R.specM>=0?'+':''}${man(R.bonusM-R.specM)}</b><small>特別費 年${man(R.specY)}＝月${man(R.specM)}</small></div>
+   <div><small>本当の毎月の収支</small><b class="${cls(R.now.real)}">${R.now.real>=0?'+':''}${man(R.now.real)}</b><small>貯蓄率 ${Math.round(R.now.saveRate)}%</small></div>`;
+  const gap=R.now.surface-R.now.real;
+  $('msg').innerHTML=R.now.surface>=0&&R.now.real<0?`<p>毎月は<b>黒字</b>に見えても、特別費まで入れると<b>月${man(-R.now.real)}の赤字</b>です。「毎月黒字なのに貯まらない」の正体は、ここにあるかもしれません。</p>`
+   :R.now.real<0?`<p>特別費まで入れると、月<b>${man(-R.now.real)}</b>足りない計算です。まずは固定費から、無理のない範囲で見直してみましょう。</p>`
+   :`<p>特別費まで入れても、月<b>${man(R.now.real)}</b>の余裕があります。先取り貯蓄と合わせると、手取りの約<b>${Math.round(R.now.saveRate)}%</b>を残せている計算です。</p>`;
+  if(gap>0)$('msg').innerHTML+=`<p class="note">特別費は月${man(R.specM)}。毎月この分を別の口座などにとり分けておくと、出る月にあわてずにすみます。</p>`;
+  if(R.starSum>0)$('msg').innerHTML+=`<p class="note">☆大切にしたいお金：月${man(R.starSum)}。ここは削らずに、ほかで調整する前提にしています。</p>`;
+  // バー
+  const max=Math.max(1,...CATS.map(c=>Math.max(+S.now[c[0]]||0,+S.aft[c[0]]||0,guide(c)||0)));
+  $('bars').innerHTML=CATS.map(c=>{const[id,n]=c;const v=+S.now[id]||0,a=+S.aft[id]||0,g=guide(c);if(!v&&!a&&!g)return'';
+    return `<div class="bar"><div class="lab"><b>${n}${S.star[id]?' ★':''}</b><span>${man(v)}${a!==v?` → ${man(a)}`:''}${g!=null&&g>0?`／目安 ${man(g)}`:''}</span></div>
+     <div class="track"><i class="now" style="width:${v/max*100}%"></i><i class="aft" style="width:${a/max*100}%"></i>${g!=null&&g>0?`<span class="guide" style="left:calc(${g/max*100}% - 1px)"></span>`:''}</div></div>`}).join('');
+  // 優先順位
+  const cand=CATS.filter(c=>c[0]!=='save'&&!S.star[c[0]]).map(c=>{const v=+S.now[c[0]]||0,g=guide(c);const over=g!=null&&g>0?v-g:(c[0]==='sub'?v:0);return{c,v,g,over,score:over*(c[3]?1.5:1)}}).filter(x=>x.over>0.05).sort((a,b)=>b.score-a.score).slice(0,4);
+  $('prio').innerHTML=cand.length?cand.map(x=>`<li><b>${x.c[1]}${x.c[3]?'<span class="tag">固定費</span>':''}　目安より月${man(x.over)}多め</b><span>${x.c[6]}${x.c[3]?'。一度見直すと、毎月ずっと効果が続きます。':''}</span></li>`).join('')
+   :'<li><b>目安を大きく超えている項目はありません</b><span>今のバランスを保ちながら、特別費のとり分けと先取り貯蓄を続けていけそうです。</span></li>';
+  // カレンダー
+  const m=Array(12).fill(0);S.spec.forEach(s=>m[(s.m||1)-1]+=+s.v||0);const mm=Math.max(1,...m);
+  $('cal12').innerHTML=m.map((v,i)=>`<div style="height:${v/mm*100}%" title="${i+1}月 ${man(v)}"></div>`).join('');
+  $('cal12lab').innerHTML=m.map((v,i)=>`<span>${i+1}</span>`).join('');
+  $('next').innerHTML=`<p><b>見直したお金を、これからどう生かす？</b></p><p>浮いたお金を貯蓄にまわすか、将来の教育費や老後に備えるか。保険は「削る」だけでなく「今の家族に合っているか」も大切です。個別相談で、保険の見直しも含めて一緒に確認していきましょう。</p>`;
+}
+$('copy').onclick=async()=>{const R=calc();
+  const t=['【家計の見直しシミュレーション】',`手取り 月${man(S.inc)}${R.J.total?`＋児童手当 月${man(R.J.total)}`:''}／ボーナス 年${man(S.bonus)}`,`ふだんの収支：${man(R.now.surface)}／本当の収支（特別費込み）：${man(R.now.real)}`,`特別費：年${man(R.specY)}（月${man(R.specM)}）`,
+   R.saving>0?`見直しで浮くお金：月${man(R.saving)}（1年で${man(R.saving*12)}）`:'見直し後：未入力',...CATS.filter(c=>(+S.now[c[0]]||0)!==(+S.aft[c[0]]||0)).map(c=>`・${c[1]}：${man(+S.now[c[0]]||0)} → ${man(+S.aft[c[0]]||0)}`)].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch(e){$('copied').textContent='コピーできませんでした'}};
+renderKids();renderRows();renderSpec();update();
+}
+</script>
+</body>
+</html>

@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>お金の未来シミュレーター｜YORU+</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script>
+var h=location.hash.replace('#','');
+var m={kakei:'kakei/?v=1',kyoiku:'kyoiku/?v=2',rougo:'rougo/?v=1',shisan:'rougo/?v=1'};
+if(m[h])location.replace(m[h]);
+</script>
 </head>
 <body>
 <header class="site-header"><div class="wrap">
@@ -16,47 +21,12 @@
   <section>
     <div class="eyebrow">SIMULATOR</div>
     <h2>お金の未来シミュレーター</h2>
-    <p class="lead">数字を変えると、結果がすぐに変わります。</p>
-
-    <div class="tabs" role="tablist">
-      <button data-tab="kakei" class="on">家計見直し</button>
-      <button data-tab="kyoiku">教育費</button>
-      <button data-tab="rougo">老後資金</button>
-    </div>
-
-    <!-- 家計見直し -->
-    <div class="panel on" id="p-kakei">
-      <div class="sim">
-        <h3 style="margin-bottom:12px">毎月の固定費を見直すと？</h3>
-        <div class="field"><label>見直せそうな金額（毎月）</label>
-          <div class="row"><input type="number" id="k-save" value="10000" min="0" step="1000" inputmode="numeric"><span class="unit">円 / 月</span></div>
-          <div class="hint">スマホ代・保険料・サブスクなど</div></div>
-        <div class="field"><label>浮いたお金を積み立てる期間</label>
-          <div class="row"><input type="number" id="k-years" value="10" min="1" max="50" inputmode="numeric"><span class="unit">年</span></div></div>
-        <div class="field"><label>積み立てた場合の想定利回り（年）</label>
-          <div class="row"><input type="number" id="k-rate" value="3" min="0" max="15" step="0.5" inputmode="decimal"><span class="unit">%</span></div>
-          <div class="hint">0%にすると「ただ貯めた場合」になります</div></div>
-        <div class="result">
-          <div>見直した分を積み立てると</div>
-          <div class="big" id="k-out">-</div>
-          <dl>
-            <dt>そのまま貯めた場合</dt><dd id="k-plain">-</dd>
-            <dt>運用で増えた分（試算）</dt><dd id="k-gain">-</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-
-    <!-- 教育費 -->
-    <div class="panel" id="p-kyoiku">
+    <p class="lead">数字を入れるだけで、これからのお金の流れが見えてきます。</p>
+    <div class="grid">
+      <a class="card" href="kakei/?v=1"><span class="tag">家計見直し</span><h3>家計の見直しシミュレーター</h3><p>いまの収入と支出を入れると、本当の毎月の収支と、見直しで浮くお金が見えます。</p><span class="go">シミュレーターを開く →</span></a>
       <a class="card" href="kyoiku/?v=2"><span class="tag">教育費</span><h3>教育費の見える化シミュレーター</h3><p>お子さんごとの進路を選ぶと、年ごとの教育費の山と、今の準備でどこまで届くかが見えます。</p><span class="go">シミュレーターを開く →</span></a>
-    </div>
-
-    <!-- 老後資金 -->
-    <div class="panel" id="p-rougo">
       <a class="card" href="rougo/?v=1"><span class="tag">老後資金</span><h3>老後に必要な資産シミュレーター</h3><p>働かなくなってから人生を終えるまでに必要なお金の総額と、年金で足りない分が見えます。</p><span class="go">シミュレーターを開く →</span></a>
     </div>
-    <p class="note">※ このシミュレーションは、入力した利回りが毎月一定で続くと仮定した単純な試算です（月複利・税金や手数料は考慮していません）。実際の運用成果を約束するものではなく、元本を下回ることもあります。</p>
   </section>
 
   <section>
@@ -69,46 +39,5 @@
 </main>
 
 <footer><div class="wrap"><a href="../">YORU+ トップへ戻る</a></div></footer>
-
-<script>
-const yen = v => Math.round(v).toLocaleString('ja-JP') + '円';
-const man = v => {
-  const m = v / 10000;
-  return (m >= 100 ? Math.round(m).toLocaleString('ja-JP') : (Math.round(m * 10) / 10).toLocaleString('ja-JP')) + '万円';
-};
-const num = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
-// 月複利の積立終価
-function fvMonthly(pmt, rateYear, years) {
-  const n = Math.round(years * 12), r = rateYear / 100 / 12;
-  return r === 0 ? pmt * n : pmt * ((Math.pow(1 + r, n) - 1) / r);
-}
-function fvLump(pv, rateYear, years) {
-  return pv * Math.pow(1 + rateYear / 100 / 12, Math.round(years * 12));
-}
-function calcKakei() {
-  const s = num('k-save'), y = num('k-years'), r = num('k-rate');
-  const fv = fvMonthly(s, r, y), plain = s * 12 * y;
-  document.getElementById('k-out').textContent = man(fv);
-  document.getElementById('k-plain').textContent = man(plain);
-  document.getElementById('k-gain').textContent = man(fv - plain);
-}
-function calcAll() { calcKakei(); }
-document.querySelectorAll('input').forEach(el => el.addEventListener('input', calcAll));
-
-function showTab(name) {
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
-}
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.tab === 'kyoiku') { location.href = 'kyoiku/?v=2'; return; }
-  if (b.dataset.tab === 'rougo') { location.href = 'rougo/?v=1'; return; }
-  showTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab);
-}));
-const h = location.hash.replace('#', '');
-if (h === 'kyoiku') location.replace('kyoiku/?v=2');
-else if (h === 'rougo' || h === 'shisan') location.replace('rougo/?v=1');
-else if (h === 'kakei') showTab(h);
-calcAll();
-</script>
 </body>
 </html>
