@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お金の未来シミュレーター｜YORU+</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../">YORU+</a>
+  <nav class="nav"><a href="./">シミュレーター</a><a href="../seminar/">セミナー</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <div class="eyebrow">SIMULATOR</div>
+    <h2>お金の未来シミュレーター</h2>
+    <p class="lead">数字を変えると、結果がすぐに変わります。</p>
+
+    <div class="tabs" role="tablist">
+      <button data-tab="kakei" class="on">家計見直し</button>
+      <button data-tab="kyoiku">教育費</button>
+      <button data-tab="shisan">資産形成</button>
+    </div>
+
+    <!-- 家計見直し -->
+    <div class="panel on" id="p-kakei">
+      <div class="sim">
+        <h3 style="margin-bottom:12px">毎月の固定費を見直すと？</h3>
+        <div class="field"><label>見直せそうな金額（毎月）</label>
+          <div class="row"><input type="number" id="k-save" value="10000" min="0" step="1000" inputmode="numeric"><span class="unit">円 / 月</span></div>
+          <div class="hint">スマホ代・保険料・サブスクなど</div></div>
+        <div class="field"><label>浮いたお金を積み立てる期間</label>
+          <div class="row"><input type="number" id="k-years" value="10" min="1" max="50" inputmode="numeric"><span class="unit">年</span></div></div>
+        <div class="field"><label>積み立てた場合の想定利回り（年）</label>
+          <div class="row"><input type="number" id="k-rate" value="3" min="0" max="15" step="0.5" inputmode="decimal"><span class="unit">%</span></div>
+          <div class="hint">0%にすると「ただ貯めた場合」になります</div></div>
+        <div class="result">
+          <div>見直した分を積み立てると</div>
+          <div class="big" id="k-out">-</div>
+          <dl>
+            <dt>そのまま貯めた場合</dt><dd id="k-plain">-</dd>
+            <dt>運用で増えた分（試算）</dt><dd id="k-gain">-</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- 教育費 -->
+    <div class="panel" id="p-kyoiku">
+      <div class="sim">
+        <h3 style="margin-bottom:12px">目標の教育資金まで、毎月いくら？</h3>
+        <div class="field"><label>準備したい金額</label>
+          <div class="row"><input type="number" id="e-goal" value="300" min="0" step="10" inputmode="numeric"><span class="unit">万円</span></div>
+          <div class="hint">ご家庭で考えている金額を入れてください</div></div>
+        <div class="field"><label>今すでに準備できている金額</label>
+          <div class="row"><input type="number" id="e-now" value="0" min="0" step="10" inputmode="numeric"><span class="unit">万円</span></div></div>
+        <div class="field"><label>必要になるまでの年数</label>
+          <div class="row"><input type="number" id="e-years" value="15" min="1" max="30" inputmode="numeric"><span class="unit">年</span></div>
+          <div class="hint">例：今0歳で18歳の進学時なら18年</div></div>
+        <div class="field"><label>想定利回り（年）</label>
+          <div class="row"><input type="number" id="e-rate" value="2" min="0" max="15" step="0.5" inputmode="decimal"><span class="unit">%</span></div></div>
+        <div class="result">
+          <div>毎月の積み立て目安</div>
+          <div class="big" id="e-out">-</div>
+          <dl>
+            <dt>利回り0%で貯める場合</dt><dd id="e-plain">-</dd>
+            <dt>今ある分が育った額（試算）</dt><dd id="e-nowfv">-</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- 資産形成 -->
+    <div class="panel" id="p-shisan">
+      <div class="sim">
+        <h3 style="margin-bottom:12px">毎月の積み立ては、どう育つ？</h3>
+        <div class="field"><label>毎月の積立額</label>
+          <div class="row"><input type="number" id="s-monthly" value="30000" min="0" step="1000" inputmode="numeric"><span class="unit">円 / 月</span></div></div>
+        <div class="field"><label>はじめの元手</label>
+          <div class="row"><input type="number" id="s-init" value="0" min="0" step="10" inputmode="numeric"><span class="unit">万円</span></div></div>
+        <div class="field"><label>積立期間</label>
+          <div class="row"><input type="number" id="s-years" value="20" min="1" max="50" inputmode="numeric"><span class="unit">年</span></div></div>
+        <div class="field"><label>想定利回り（年）</label>
+          <div class="row"><input type="number" id="s-rate" value="4" min="0" max="15" step="0.5" inputmode="decimal"><span class="unit">%</span></div></div>
+        <div class="result">
+          <div>期間終了時の資産（試算）</div>
+          <div class="big" id="s-out">-</div>
+          <dl>
+            <dt>積み立てた元本</dt><dd id="s-principal">-</dd>
+            <dt>運用で増えた分</dt><dd id="s-gain">-</dd>
+          </dl>
+          <div class="bar"><span id="s-bar-p" style="background:#7d8fb3"></span><span id="s-bar-g" style="background:var(--gold)"></span></div>
+          <div class="legend"><i style="background:#7d8fb3"></i>元本<i style="background:var(--gold)"></i>運用で増えた分</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">※ このシミュレーションは、入力した利回りが毎月一定で続くと仮定した単純な試算です（月複利・税金や手数料は考慮していません）。実際の運用成果を約束するものではなく、元本を下回ることもあります。</p>
+  </section>
+
+  <section>
+    <div class="cta">
+      <h3>この結果をもとに、あなた専用のプランを</h3>
+      <p>「自分の場合はどうだろう？」と思ったら、気軽にご相談ください。<br>初回60分・無料・Zoomオンライン</p>
+      <a class="btn" href="https://line.me/R/oaMessage/@248skrtp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87">LINEで個別相談する</a>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><a href="../">YORU+ トップへ戻る</a></div></footer>
+
+<script>
+const yen = v => Math.round(v).toLocaleString('ja-JP') + '円';
+const man = v => {
+  const m = v / 10000;
+  return (m >= 100 ? Math.round(m).toLocaleString('ja-JP') : (Math.round(m * 10) / 10).toLocaleString('ja-JP')) + '万円';
+};
+const num = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+// 月複利の積立終価
+function fvMonthly(pmt, rateYear, years) {
+  const n = Math.round(years * 12), r = rateYear / 100 / 12;
+  return r === 0 ? pmt * n : pmt * ((Math.pow(1 + r, n) - 1) / r);
+}
+function fvLump(pv, rateYear, years) {
+  return pv * Math.pow(1 + rateYear / 100 / 12, Math.round(years * 12));
+}
+function calcKakei() {
+  const s = num('k-save'), y = num('k-years'), r = num('k-rate');
+  const fv = fvMonthly(s, r, y), plain = s * 12 * y;
+  document.getElementById('k-out').textContent = man(fv);
+  document.getElementById('k-plain').textContent = man(plain);
+  document.getElementById('k-gain').textContent = man(fv - plain);
+}
+function calcKyoiku() {
+  const goal = num('e-goal') * 10000, now = num('e-now') * 10000, y = num('e-years'), r = num('e-rate');
+  const nowFv = fvLump(now, r, y), rest = Math.max(0, goal - nowFv);
+  const n = Math.round(y * 12), i = r / 100 / 12;
+  const pmt = n === 0 ? 0 : (i === 0 ? rest / n : rest * i / (Math.pow(1 + i, n) - 1));
+  const plain = n === 0 ? 0 : Math.max(0, goal - now) / n;
+  document.getElementById('e-out').textContent = yen(pmt) + ' / 月';
+  document.getElementById('e-plain').textContent = yen(plain) + ' / 月';
+  document.getElementById('e-nowfv').textContent = man(nowFv);
+}
+function calcShisan() {
+  const m = num('s-monthly'), init = num('s-init') * 10000, y = num('s-years'), r = num('s-rate');
+  const fv = fvMonthly(m, r, y) + fvLump(init, r, y);
+  const principal = m * 12 * y + init, gain = Math.max(0, fv - principal);
+  document.getElementById('s-out').textContent = man(fv);
+  document.getElementById('s-principal').textContent = man(principal);
+  document.getElementById('s-gain').textContent = man(gain);
+  const total = principal + gain || 1;
+  document.getElementById('s-bar-p').style.width = (principal / total * 100) + '%';
+  document.getElementById('s-bar-g').style.width = (gain / total * 100) + '%';
+}
+function calcAll() { calcKakei(); calcKyoiku(); calcShisan(); }
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calcAll));
+
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  showTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab);
+}));
+const h = location.hash.replace('#', '');
+if (['kakei', 'kyoiku', 'shisan'].includes(h)) showTab(h);
+calcAll();
+</script>
+</body>
+</html>
