@@ -49,7 +49,7 @@
 
     <!-- 教育費 -->
     <div class="panel" id="p-kyoiku">
-      <a class="card" href="kyoiku/"><span class="tag">教育費</span><h3>教育費の見える化シミュレーター</h3><p>お子さんごとの進路を選ぶと、年ごとの教育費の山と、今の準備でどこまで届くかが見えます。</p><span class="go">シミュレーターを開く →</span></a>
+      <a class="card" href="kyoiku/?v=2"><span class="tag">教育費</span><h3>教育費の見える化シミュレーター</h3><p>お子さんごとの進路を選ぶと、年ごとの教育費の山と、今の準備でどこまで届くかが見えます。</p><span class="go">シミュレーターを開く →</span></a>
     </div>
 
     <!-- 資産形成 -->
@@ -132,11 +132,11 @@ function showTab(name) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.tab === 'kyoiku') { location.href = 'kyoiku/'; return; }
+  if (b.dataset.tab === 'kyoiku') { location.href = 'kyoiku/?v=2'; return; }
   showTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab);
 }));
 const h = location.hash.replace('#', '');
-if (h === 'kyoiku') location.replace('kyoiku/');
+if (h === 'kyoiku') location.replace('kyoiku/?v=2');
 else if (['kakei', 'shisan'].includes(h)) showTab(h);
 calcAll();
 </script>
