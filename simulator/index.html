@@ -21,7 +21,7 @@
     <div class="tabs" role="tablist">
       <button data-tab="kakei" class="on">家計見直し</button>
       <button data-tab="kyoiku">教育費</button>
-      <button data-tab="shisan">資産形成</button>
+      <button data-tab="rougo">老後資金</button>
     </div>
 
     <!-- 家計見直し -->
@@ -52,31 +52,10 @@
       <a class="card" href="kyoiku/?v=2"><span class="tag">教育費</span><h3>教育費の見える化シミュレーター</h3><p>お子さんごとの進路を選ぶと、年ごとの教育費の山と、今の準備でどこまで届くかが見えます。</p><span class="go">シミュレーターを開く →</span></a>
     </div>
 
-    <!-- 資産形成 -->
-    <div class="panel" id="p-shisan">
-      <div class="sim">
-        <h3 style="margin-bottom:12px">毎月の積み立ては、どう育つ？</h3>
-        <div class="field"><label>毎月の積立額</label>
-          <div class="row"><input type="number" id="s-monthly" value="30000" min="0" step="1000" inputmode="numeric"><span class="unit">円 / 月</span></div></div>
-        <div class="field"><label>はじめの元手</label>
-          <div class="row"><input type="number" id="s-init" value="0" min="0" step="10" inputmode="numeric"><span class="unit">万円</span></div></div>
-        <div class="field"><label>積立期間</label>
-          <div class="row"><input type="number" id="s-years" value="20" min="1" max="50" inputmode="numeric"><span class="unit">年</span></div></div>
-        <div class="field"><label>想定利回り（年）</label>
-          <div class="row"><input type="number" id="s-rate" value="4" min="0" max="15" step="0.5" inputmode="decimal"><span class="unit">%</span></div></div>
-        <div class="result">
-          <div>期間終了時の資産（試算）</div>
-          <div class="big" id="s-out">-</div>
-          <dl>
-            <dt>積み立てた元本</dt><dd id="s-principal">-</dd>
-            <dt>運用で増えた分</dt><dd id="s-gain">-</dd>
-          </dl>
-          <div class="bar"><span id="s-bar-p" style="background:#494a4e"></span><span id="s-bar-g" style="background:var(--gold)"></span></div>
-          <div class="legend"><i style="background:#494a4e"></i>元本<i style="background:var(--gold)"></i>運用で増えた分</div>
-        </div>
-      </div>
+    <!-- 老後資金 -->
+    <div class="panel" id="p-rougo">
+      <a class="card" href="rougo/?v=1"><span class="tag">老後資金</span><h3>老後に必要な資産シミュレーター</h3><p>働かなくなってから人生を終えるまでに必要なお金の総額と、年金で足りない分が見えます。</p><span class="go">シミュレーターを開く →</span></a>
     </div>
-
     <p class="note">※ このシミュレーションは、入力した利回りが毎月一定で続くと仮定した単純な試算です（月複利・税金や手数料は考慮していません）。実際の運用成果を約束するものではなく、元本を下回ることもあります。</p>
   </section>
 
@@ -113,18 +92,7 @@ function calcKakei() {
   document.getElementById('k-plain').textContent = man(plain);
   document.getElementById('k-gain').textContent = man(fv - plain);
 }
-function calcShisan() {
-  const m = num('s-monthly'), init = num('s-init') * 10000, y = num('s-years'), r = num('s-rate');
-  const fv = fvMonthly(m, r, y) + fvLump(init, r, y);
-  const principal = m * 12 * y + init, gain = Math.max(0, fv - principal);
-  document.getElementById('s-out').textContent = man(fv);
-  document.getElementById('s-principal').textContent = man(principal);
-  document.getElementById('s-gain').textContent = man(gain);
-  const total = principal + gain || 1;
-  document.getElementById('s-bar-p').style.width = (principal / total * 100) + '%';
-  document.getElementById('s-bar-g').style.width = (gain / total * 100) + '%';
-}
-function calcAll() { calcKakei(); calcShisan(); }
+function calcAll() { calcKakei(); }
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', calcAll));
 
 function showTab(name) {
@@ -133,11 +101,13 @@ function showTab(name) {
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.tab === 'kyoiku') { location.href = 'kyoiku/?v=2'; return; }
+  if (b.dataset.tab === 'rougo') { location.href = 'rougo/?v=1'; return; }
   showTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab);
 }));
 const h = location.hash.replace('#', '');
 if (h === 'kyoiku') location.replace('kyoiku/?v=2');
-else if (['kakei', 'shisan'].includes(h)) showTab(h);
+else if (h === 'rougo' || h === 'shisan') location.replace('rougo/?v=1');
+else if (h === 'kakei') showTab(h);
 calcAll();
 </script>
 </body>

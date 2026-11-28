@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老後に必要な資産シミュレーター｜YORU+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで上品、余白を大切に。夜の落ち着き（YORU＋）。数字は正直に、言い方はやわらかく
+   IDEA: 人生の後半を一本の時間軸に。働く時間が終わってから、年金と資産で歩く道のりを見せる
+   PICTURE: 年ごとの「生活費」と「年金」の重なり棒グラフ（すき間が準備したいお金）＋資産残高のライン
+   COLOUR and TYPE: チャコールグレー・ブロンズゴールド・白（YORU＋ロゴ）。Shippori Mincho B1＋Cormorant Garamond＋Zen Kaku Gothic New
+   LAYOUT: ロゴ中央の白い見出し、結論の数字、左に入力・右に大きなグラフと年金の概算 */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#19191c);--card:light-dark(#ffffff,#232327);--ink:light-dark(#2f2f33,#ececee);--sub:light-dark(#77767c,#a9a8ae);--line:light-dark(#e4e1da,#36363b);--navy:light-dark(#4a4a4f,#d6d6da);--gold:light-dark(#8c6a35,#c9a56a);--goldbg:light-dark(#f3eee4,#2c2924);--warn:light-dark(#a24b3f,#e08a7c);--exp:light-dark(#cfcdd2,#4a4a50);--pen:light-dark(#a88550,#c9a56a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho B1",serif;font-weight:600;letter-spacing:.04em}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#fbfaf7;color:#2f2f33;text-align:center;padding-top:clamp(28px,4vw,52px);border-bottom:1px solid #e4e1da}
+.logo{display:block;margin:0 auto 18px;width:clamp(130px,16vw,170px);height:auto}
+header h1{margin:0;word-break:keep-all;font-size:clamp(24px,3.6vw,36px);line-height:1.3;text-wrap:balance;color:#3a3a3f;letter-spacing:.12em}
+.rule{width:56px;height:1px;background:#8c6a35;margin:16px auto 14px;position:relative}
+.rule::after{content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);background:#fbfaf7;padding:0 8px;color:#8c6a35;font:400 18px/1 "Cormorant Garamond",serif}
+header p{margin:0 auto;max-width:58ch;color:#6b6a70;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:1px;margin-top:28px;background:#3a3a3f;border-radius:4px;overflow:hidden;text-align:left}
+.kpi{background:#4a4a4f;color:#fff;padding:18px 20px}
+.kpi b{display:block;font-family:"Cormorant Garamond","Shippori Mincho B1",serif;font-weight:600;font-size:clamp(28px,3.6vw,38px);line-height:1.1;white-space:nowrap;margin:4px 0 2px}
+.kpi span{font-size:13px;color:#d9d8dc;letter-spacing:.04em}
+.kpi small{display:block;font-size:12px;color:#bdbcc2}
+.kpi.gold b{color:#d8b77a}
+.kpis.end{display:none;margin-top:20px}
+@media(max-width:900px){.kpis.top{display:none}.kpis.end{display:grid;grid-template-columns:minmax(0,1fr)}}
+.endnote{margin-top:14px}
+@media(max-width:600px){.kpi{padding:14px}.kpi b{font-size:24px}}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+.card h2{font-size:19px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.card h3{font-size:16px;margin:20px 0 6px;color:var(--gold)}
+label{display:block;font-size:14px;color:var(--sub);margin-top:8px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:#4a4a4f}
+.chk small{display:block;color:var(--sub)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.pri{background:var(--navy);color:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--navy);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--card)}
+.person{border:1px solid var(--line);border-radius:4px;padding:14px;margin-top:12px;border-top:3px solid var(--pc)}
+.person h3{margin-top:0}
+.penbox{background:var(--goldbg);border-radius:4px;padding:10px 12px;margin-top:10px;font-size:14px}
+.penbox b{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--gold)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.msg{background:var(--goldbg);border-radius:4px;border-left:2px solid var(--gold);padding:14px 16px;margin-top:14px}
+.msg p{margin:.3em 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.neg{color:var(--warn)}
+.note{font-size:13px;color:var(--sub)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--navy);min-height:32px}
+footer{font-size:13px;color:var(--sub)}
+.scroll{overflow-x:auto}
+.pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.sitebar{background:#fbfaf7;border-bottom:1px solid #e4e1da;position:sticky;top:0;z-index:20}
+.sitebar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 max(4vw,16px)}
+.sitebar a{color:#4a4a4f;text-decoration:none;font-size:13px}
+.sitebar .home{display:flex;align-items:center;gap:8px;font-family:"Cormorant Garamond",serif;font-size:18px;letter-spacing:.3em;color:#2f2f33}
+.sitebar .home img{width:28px;height:28px;object-fit:contain}
+.sitebar .home b{color:#8c6a35;font-weight:500;letter-spacing:0;margin-left:-.25em}
+.sitebar nav a{margin-left:14px}
+.cta{background:#4a4a4f;color:#f7f6f3;border-radius:6px;padding:28px 22px;text-align:center;margin-top:24px;border:1px solid #8c6a35}
+.cta h2{font-size:20px;margin:0 0 8px}
+.cta p{color:#ddd4c4;font-size:14px;margin:0 0 18px}
+.cta a{display:inline-block;background:#f7f6f3;color:#2f2f33;font-weight:700;text-decoration:none;border-radius:40px;padding:14px 28px}
+footer a{color:var(--navy)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="sitebar"><div class="wrap">
+  <a class="home" href="../../"><img src="../../assets/mark.png" alt="">YORU<b>+</b></a>
+  <nav><a href="../">シミュレーター</a><a href="../../seminar/">セミナー</a></nav>
+</div></div>
+<header class="band"><div class="wrap">
+  <img class="logo" alt="YORU＋" src="../../assets/logo_full.png">
+  <h1>老後に<wbr>必要な資産<wbr>シミュレーター</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p>「働かなくなってから人生を終えるまで」に必要なお金の総額と、年金で足りない分を見える化します。年金の金額がわからなくても大丈夫です。</p>
+  <div class="kpis top" id="kpisTop"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="grid">
+  <section class="card" aria-label="入力">
+    <h2>暮らし方と働き方</h2>
+    <div class="seg" role="group" aria-label="世帯"><button type="button" id="hhC">夫婦</button><button type="button" id="hhS">単身</button></div>
+    <div id="people"></div>
+
+    <h3>老後の生活費に含めるもの</h3>
+    <label class="chk"><input type="checkbox" id="tax"><span>税金・社会保険料を上乗せ<small>年金生活でもかかる分。夫婦で月約3.3万円、単身で月約1.3万円（家計調査2025年）</small></span></label>
+    <label class="chk"><input type="checkbox" id="care"><span>介護費用を見込む（1人あたり約542万円）<small>人生最後の約4年7か月に、一時費用47.2万円＋月9.0万円がかかる想定</small></span></label>
+    <label for="extra">その他の予備費（住まいの修繕・車・医療など／万円）</label>
+    <input id="extra" type="number" min="0" step="50" inputmode="decimal">
+
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>年ごとの生活費と年金</h2>
+      <div class="legend"><span><i style="background:var(--exp)"></i>老後の生活費（介護・予備費を含む）</span><span><i style="background:var(--pen)"></i>年金でまかなえる分</span></div>
+      <div class="fig" id="fig1"><svg id="svg1" role="img" aria-label="年ごとの生活費と年金"></svg></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>時期ごとの月の収支</h2>
+      <div class="scroll"><table id="tbl"></table></div>
+      <div class="pats"><button type="button" class="pri" id="copy">結果をテキストでコピー</button><span class="note" id="copied" aria-live="polite"></span></div>
+    </div>
+    <div class="kpis end" id="kpisEnd"></div>
+    <div class="msg endnote" id="next"></div>
+  </section>
+</div>
+
+<div class="cta">
+  <h2>この結果をもとに、あなた専用のプランを</h2>
+  <p>「わが家の老後はどう準備すればいい？」と思ったら、気軽にご相談ください。<br>初回60分・無料・Zoomオンライン</p>
+  <a href="https://line.me/R/oaMessage/@248skrtp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87">LINEで個別相談する</a>
+</div>
+
+<footer style="margin-top:24px">
+  <p>※ 年金額は概算です。実際の金額は加入記録や制度改正で変わります。正確な見込みは「ねんきん定期便」や「ねんきんネット」で確認できます。厚生年金は、令和8年度の標準的な年金額（平均標準報酬45.5万円で40年加入）に合うよう係数を調整して計算しています。年収は賞与込みの平均で、上限を1,100万円として計算します。単身の「ゆとり」21.9万円は、夫婦のゆとり（39.1万円）と平均（26.4万円）の比率を単身の平均14.8万円にあてはめた目安です。遺族年金は「自分の厚生年金」と「亡くなった配偶者の厚生年金の3/4」の多いほうとする簡易計算です。</p>
+  <p>出典：日本年金機構「令和8年4月分からの年金額等について」（老齢基礎年金 満額 月70,608円、夫婦の標準的な年金額 月237,279円）／生命保険文化センター「2025年度 生活保障に関する調査」（夫婦の最低日常生活費 月23.9万円、ゆとりある老後生活費 月39.1万円）／総務省「家計調査」2025年平均（65歳以上の無職世帯の消費支出：夫婦 約26.4万円、単身 約14.8万円）／生命保険文化センター「2024年度 生命保険に関する全国実態調査」（介護の一時費用 平均47.2万円、月額 平均9.0万円、期間 平均55.0か月）</p>
+  <p><a href="../../">YORU+ トップへ戻る</a></p>
+  <p style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.3em;color:var(--navy)">YORU<span style="color:var(--gold)">+</span></p>
+</footer>
+</div></main>
+
+<script>
+{
+const KEY='retireSim.v2';
+const BASIC=70608, KOSEI_K=96063/(455000*480), INCOME_CAP=1100;
+const WORK={kaisha:['会社員・公務員',true,500,38],jiei:['自営業・フリーランス',false,0,0],partS:['パート（社会保険あり）',true,180,15],partN:['パート（社会保険なし）・専業主婦（夫）',false,0,0]};
+const PMODE=[['calc','働き方からおおよそ計算する'],['teiki','ねんきん定期便の金額を入れる'],['none','わからない（年金なしで総額を見る）']];
+const PRESET={couple:[['min','最低限（夫婦23.9万円÷2）',11.95],['avg','平均的（夫婦26.4万円÷2）',13.2],['yutori','ゆとり（夫婦39.1万円÷2）',19.55]],
+  single:[['avg','平均的（単身14.8万円）',14.8],['yutori','ゆとり（単身21.9万円の目安）',21.9]]};
+const TAXM={couple:1.64,single:1.30};
+const def=()=>({hh:'couple',tax:true,care:true,extra:300,
+  p:[{name:'夫',age:45,pmode:'calc',teiki:0,work:'kaisha',inc:500,kY:38,bY:40,ret:65,start:65,life:90,preset:'avg',m:13.2},
+     {name:'妻',age:43,pmode:'calc',teiki:0,work:'partS',inc:180,kY:15,bY:40,ret:65,start:65,life:95,preset:'avg',m:13.2}]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.p)S=def();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const man=v=>{const r=Math.round(v);return Math.abs(r)>=10000?(r/10000).toFixed(2).replace(/\.?0+$/,'')+'億円':r.toLocaleString()+'万円'};
+const yen=v=>Math.round(v).toLocaleString()+'円';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ppl=()=>S.hh==='couple'?S.p:[S.p[0]];
+
+/* ---- 年金の概算（月額・円、65歳時点の額） ---- */
+function pension(p){
+  if(p.pmode==='none')return{basic:0,kosei:0,rate:1,total:0,none:true};
+  const d=(p.start-65)*12, rate=d<0?1+d*0.004:1+d*0.007;
+  if(p.pmode==='teiki'){const m=Math.max(0,p.teiki)*10000/12;const basic=Math.min(BASIC,m);return{basic,kosei:m-basic,rate,total:m*rate,teiki:true}}
+  const basic=BASIC*Math.min(40,Math.max(0,p.bY))/40;
+  const kosei=WORK[p.work][1]?Math.min(p.inc,INCOME_CAP)*10000/12*KOSEI_K*Math.max(0,p.kY)*12:0;
+  return{basic,kosei,rate,total:(basic+kosei)*rate};
+}
+
+/* ---- 入力UI ---- */
+const opts=(arr,val)=>arr.map(([v,t])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${t}</option>`).join('');
+function personHTML(p,i){
+  const w=WORK[p.work];const pre=PRESET[S.hh==='couple'?'couple':'single'];
+  let pen='';
+  if(p.pmode==='calc'){
+    pen=`<label>おもな働き方</label><select data-i="${i}" data-k="work">${opts(Object.entries(WORK).map(([k,v])=>[k,v[0]]),p.work)}</select>
+     <details><summary>くわしく入力する（わからなければそのままで大丈夫）</summary>
+     ${w[1]?`<div class="row2"><div><label>厚生年金に入る年数（合計）</label><input data-i="${i}" data-k="kY" type="number" min="0" max="50" value="${p.kY}" inputmode="numeric"></div><div><label>その間の平均年収（万円）</label><input data-i="${i}" data-k="inc" type="number" min="0" step="10" value="${p.inc}" inputmode="numeric"></div></div>`:''}
+     <label>国民年金（基礎年金）に入る年数（最大40年）</label><input data-i="${i}" data-k="bY" type="number" min="0" max="40" value="${p.bY}" inputmode="numeric"></details>`;
+  }else if(p.pmode==='teiki'){
+    pen=`<label>ねんきん定期便の「年金額（年額）」（万円）</label><input data-i="${i}" data-k="teiki" type="number" min="0" step="1" value="${p.teiki||''}" placeholder="例：180" inputmode="decimal">
+     <p class="note">50歳以上の方は65歳からの見込み額が載っています。50歳未満の方は「これまでの加入実績」の金額なので、実際より少なめに出ます。</p>`;
+  }else{
+    pen=`<p class="note">年金を0円として、老後に必要な生活費の総額だけを出します。年金がわかったら、あとから入れられます。</p>`;
+  }
+  return `<div class="person" style="--pc:${i?'var(--pen)':'#4a4a4f'}">
+   <h3>${S.hh==='couple'?(i?'パートナー':'ご本人'):'ご本人'}</h3>
+   <div class="row2"><div><label>呼び名</label><input data-i="${i}" data-k="name" value="${esc(p.name)}"></div><div><label>いまの年齢</label><input data-i="${i}" data-k="age" type="number" min="18" max="80" value="${p.age}" inputmode="numeric"></div></div>
+   <div class="row2"><div><label>何歳まで働く</label><input data-i="${i}" data-k="ret" type="number" min="${p.age}" max="85" value="${p.ret}" inputmode="numeric"></div><div><label>何歳まで生きる想定</label><select data-i="${i}" data-k="life">${opts([80,85,90,95,100,105].map(a=>[a,a+'歳']),p.life)}</select></div></div>
+   <label>希望の老後の生活費（1人分／月）</label><select data-i="${i}" data-k="preset">${opts([...pre.map(x=>[x[0],x[1]]),['custom','自分で入力する']],p.preset)}</select>
+   <label>月額（万円）</label><input data-i="${i}" data-k="m" type="number" min="0" step="0.5" value="${p.m}" inputmode="decimal"${p.preset!=='custom'?' readonly':''}>
+   <label>年金の入れ方</label><select data-i="${i}" data-k="pmode">${opts(PMODE,p.pmode)}</select>
+   ${pen}
+   ${p.pmode!=='none'?`<label>年金の受け取り開始（60〜75歳）</label><input data-i="${i}" data-k="start" type="number" min="60" max="75" value="${p.start}" inputmode="numeric">`:''}
+   <div class="penbox" id="pen${i}"></div>
+  </div>`;
+}
+function renderPeople(){
+  $('hhC').setAttribute('aria-pressed',S.hh==='couple');$('hhS').setAttribute('aria-pressed',S.hh==='single');
+  for(const p of S.p){const pre=PRESET[S.hh==='couple'?'couple':'single'];if(p.preset!=='custom'){const g=pre.find(x=>x[0]===p.preset)||pre[0];p.preset=g[0];p.m=g[2]}}
+  $('people').innerHTML=ppl().map(personHTML).join('');
+}
+$('hhC').onclick=()=>{S.hh='couple';renderPeople();update()};
+$('hhS').onclick=()=>{S.hh='single';renderPeople();update()};
+$('people').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(k==null)return;const p=S.p[i];
+  if(k==='name'){p.name=t.value}
+  else if(k==='work'){p.work=t.value;const w=WORK[p.work];p.inc=w[2];p.kY=w[3];renderPeople()}
+  else if(k==='preset'||k==='pmode'){p[k]=t.value;renderPeople()}
+  else{p[k]=Math.max(0,+t.value||0);if(k==='m')p.preset='custom';
+    if(k==='age'&&p.ret<p.age)p.ret=p.age;if(k==='start')p.start=Math.min(75,Math.max(60,p.start));if(k==='bY')p.bY=Math.min(40,p.bY);
+    if(['age','start','bY','ret'].includes(k))renderPeople()}
+  update()});
+$('people').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(k==='name'){S.p[+t.dataset.i].name=t.value;update(false)}if(k==='teiki'){S.p[+t.dataset.i].teiki=Math.max(0,+t.value||0);update()}});
+const fields=[['tax','b'],['care','b'],['extra','n']];
+for(const[f,t]of fields){const el=$(f);if(t==='b')el.checked=!!S[f];else el.value=S[f];
+  el.addEventListener(t==='b'?'change':'input',()=>{S[f]=t==='b'?el.checked:Math.max(0,+el.value||0);update()})}
+
+/* ---- 計算（年単位・万円、今の物価） ---- */
+function calc(){
+  const P=ppl(),couple=P.length===2,base=P[0];
+  const pens=P.map(pension);
+  const T=Math.max(...P.map(p=>p.life-p.age))+1;
+  const firstRet=Math.max(0,Math.min(...P.map(p=>p.ret-p.age)));
+  const taxM=couple?TAXM.couple:TAXM.single;
+  const CARE_M=55,careLump=47.2,careMon=9.0;
+  let needSum=0,penSum=0,cum=0,minCum=0,careSum=0;
+  const years=[];
+  for(let t=0;t<T;t++){
+    let exp=0,pen=0,care=0,anyRetired=false;
+    const alive=P.map(p=>p.age+t<=p.life);
+    P.forEach((p,i)=>{
+      const a=p.age+t;if(!alive[i])return;
+      if(a>=p.ret){anyRetired=true;exp+=p.m*12+(S.tax?taxM*12:0)}
+      if(S.care){const left=(p.life-a+1)*12;if(left<=CARE_M){care+=careMon*Math.min(12,left);if(left>CARE_M-12)care+=careLump}}
+      if(!pens[i].none&&a>=p.start){let b=pens[i].basic*pens[i].rate,k=pens[i].kosei*pens[i].rate;
+        const j=1-i;if(couple&&!alive[j]&&a>=65&&!pens[j].none)k=Math.max(k,pens[j].kosei*0.75);
+        pen+=(b+k)*12/10000}
+    });
+    if(t===firstRet&&S.extra)care+=S.extra;
+    careSum+=care;
+    const out=exp+care;
+    if(anyRetired||care>0){needSum+=out;penSum+=pen;cum+=pen-out;minCum=Math.min(minCum,cum)}
+    else if(pen>0){penSum+=pen;cum+=pen}
+    years.push({t,age:base.age+t,exp:out,pen,alive,mon:{exp:exp/12,pen:pen/12}});
+  }
+  return{years,T,needSum,penSum,careSum,shortage:Math.max(0,-minCum),firstRet,pens,P,noPen:pens.every(q=>q.none)};
+}
+
+/* ---- 描画 ---- */
+function chart1(R){
+  const s=$('svg1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const narrow=W<520,pl=narrow?40:56,pr=10,pt=26,pb=34,iw=W-pl-pr,ih=H-pt-pb;
+  const ys=R.years.filter(y=>y.exp>0||y.pen>0);if(!ys.length){s.innerHTML='';return}
+  const t0=ys[0].t,n=R.T-t0;
+  const max=Math.max(...ys.map(y=>Math.max(y.exp,y.pen)),10);
+  const step=max>800?200:max>400?100:max>150?50:20,top=Math.ceil(max/step)*step;
+  const bw=iw/n,ink=cssv('--sub');let g='';
+  for(let v=0;v<=top;v+=step){const y=pt+ih-v/top*ih;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${cssv('--line')}"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="12" fill="${ink}">${v}</text>`}
+  g+=`<text x="4" y="14" font-size="12" fill="${ink}">万円/年</text>`;
+  R.years.forEach(y=>{if(y.t<t0)return;const i=y.t-t0,x=pl+i*bw+bw*.1,w=Math.max(1,bw*.8);
+    const he=y.exp/top*ih,hp=Math.min(y.pen,y.exp||y.pen)/top*ih;
+    g+=`<rect x="${x}" y="${pt+ih-he}" width="${w}" height="${he}" fill="${cssv('--exp')}"><title>${y.age}歳（${esc(R.P[0].name)}）生活費 ${man(y.exp)}／年金 ${man(y.pen)}</title></rect>`;
+    if(hp>0)g+=`<rect x="${x}" y="${pt+ih-hp}" width="${w}" height="${hp}" fill="${cssv('--pen')}" opacity=".9"/>`;
+    if(y.pen>y.exp&&y.exp>0)g+=`<rect x="${x}" y="${pt+ih-y.pen/top*ih}" width="${w}" height="${(y.pen-y.exp)/top*ih}" fill="${cssv('--pen')}" opacity=".35"/>`;
+    const ev=narrow?10:5;if(y.age%ev===0)g+=`<text x="${x+w/2}" y="${H-pb+16}" text-anchor="middle" font-size="12" fill="${ink}">${y.age}歳</text>`});
+  if(!narrow)g+=`<text x="${pl+iw/2}" y="${H-2}" text-anchor="middle" font-size="12" fill="${ink}">${esc(R.P[0].name)}の年齢</text>`;
+  s.innerHTML=g;
+}
+let LAST=null;
+function update(persist=true){
+  if(persist)save();
+  const R=calc();LAST=R;
+  R.P.forEach((p,i)=>{const q=R.pens[i];const el=$('pen'+i);if(!el)return;
+    el.innerHTML=q.none?`年金：<b>0円</b>で計算中<br><span class="note">必要な生活費の総額がそのまま「準備したいお金」になります。</span>`
+     :`年金の${q.teiki?'見込み':'概算'}（${p.start}歳から）<br><b>月 約${yen(q.total)}</b><br><span class="note">${q.teiki?'定期便の年額÷12':`基礎年金 ${yen(q.basic)}${q.kosei?`＋厚生年金 ${yen(q.kosei)}`:''}`}${q.rate!==1?`（${p.start<65?'繰上げ':'繰下げ'}で ${(q.rate*100).toFixed(1)}%）`:''}</span>`});
+  const kp=`<div class="kpi"><span>働かなくなってから人生を終えるまでの生活費</span><b>${man(R.needSum)}</b><small>介護・予備費 ${man(R.careSum)} を含む</small></div>
+   <div class="kpi"><span>そのうち年金でまかなえる分</span><b>${R.noPen?'—':man(Math.min(R.penSum,R.needSum))}</b><small>${R.noPen?'年金を入れずに計算':'年金の合計 '+man(R.penSum)}</small></div>
+   <div class="kpi gold"><span>年金で足りない分（準備したいお金）</span><b>${man(R.shortage)}</b><small>今の物価で計算</small></div>`;
+  $('kpisTop').innerHTML=kp;$('kpisEnd').innerHTML=kp;
+  const p0=R.P[0],gapYears=p0.pmode!=='none'?Math.max(0,p0.start-p0.ret):0;
+  $('msg').innerHTML=`<p>灰色が老後の生活費、ブロンズ色が年金でまかなえる分です。灰色が見えている部分が、年金だけでは足りない分です。${R.noPen?'年金を入れると、ブロンズ色で年金の分が重なります。':''}</p>
+   ${gapYears>0?`<p class="note">${esc(p0.name)}さんは退職から年金開始まで${gapYears}年あります。この間の生活費はすべて貯蓄などからになります。</p>`:''}`;
+  $('next').innerHTML=`<p><b>この${man(R.shortage)}を、どう準備していく？</b></p><p>今の貯蓄・積立・保険で間に合いそうか、何をどう組み合わせると安心か。ご家庭ごとに違うので、個別相談で保険の見直しも含めて一緒に確認していきましょう。</p>`;
+  const rows=[];let cur=null;
+  for(const y of R.years){if(y.mon.exp===0&&y.mon.pen===0)continue;
+    const key=Math.round(y.mon.exp*100)+'|'+Math.round(y.mon.pen*100)+'|'+y.alive.join();
+    if(cur&&cur.key===key){cur.to=y.age}else{cur={key,from:y.age,to:y.age,exp:y.mon.exp,pen:y.mon.pen,alive:y.alive};rows.push(cur)}}
+  $('tbl').className='stack';
+  $('tbl').innerHTML=`<thead><tr><th>${esc(R.P[0].name)}の年齢</th><th>状況</th><th class="n">生活費/月</th><th class="n">年金/月</th><th class="n">過不足/月</th></tr></thead><tbody>`+
+   rows.map(r=>{const st=R.P.map((p,i)=>{const a=p.age+(r.from-R.P[0].age);return !r.alive[i]?'':esc(p.name)+(a<p.ret?'は仕事中':'は退職後')+(R.pens[i].none?'':a>=p.start?'・年金あり':'')}).filter(Boolean).join('／');
+     const d=r.pen-r.exp;return `<tr><td>${r.from===r.to?r.from:r.from+'〜'+r.to}歳</td><td>${st}</td><td class="n">${r.exp?r.exp.toFixed(1)+'万円':'—'}</td><td class="n">${r.pen.toFixed(1)}万円</td><td class="n${d<0?' neg':''}">${d>=0?'+':''}${d.toFixed(1)}万円</td></tr>`}).join('')+'</tbody>';
+  $('tbl').querySelectorAll('td').forEach(td=>td.removeAttribute('data-l'));
+  chart1(R);
+}
+$('copy').onclick=async()=>{if(!LAST)return;const R=LAST;
+  const t=['【老後に必要な資産シミュレーション】',...R.P.map((p,i)=>`${p.name}：${p.ret}歳まで働く／${p.life}歳まで／生活費 月${p.m}万円／年金 ${R.pens[i].none?'未入力':p.start+'歳から 月約'+yen(R.pens[i].total)}`),
+   `働かなくなってからの生活費合計：${man(R.needSum)}`,R.noPen?'年金：未入力':`年金の合計：${man(R.penSum)}`,`年金で足りない分：${man(R.shortage)}`,'※概算・今の物価で計算'].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch(e){$('copied').textContent='コピーできませんでした'}};
+const ro1=new ResizeObserver(()=>LAST&&chart1(LAST));ro1.observe($('fig1'));
+new MutationObserver(()=>update(false)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+renderPeople();update(false);
+}
+</script>
+</body>
+</html>
