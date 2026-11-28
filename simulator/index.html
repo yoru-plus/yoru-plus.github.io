@@ -49,27 +49,7 @@
 
     <!-- 教育費 -->
     <div class="panel" id="p-kyoiku">
-      <div class="sim">
-        <h3 style="margin-bottom:12px">目標の教育資金まで、毎月いくら？</h3>
-        <div class="field"><label>準備したい金額</label>
-          <div class="row"><input type="number" id="e-goal" value="300" min="0" step="10" inputmode="numeric"><span class="unit">万円</span></div>
-          <div class="hint">ご家庭で考えている金額を入れてください</div></div>
-        <div class="field"><label>今すでに準備できている金額</label>
-          <div class="row"><input type="number" id="e-now" value="0" min="0" step="10" inputmode="numeric"><span class="unit">万円</span></div></div>
-        <div class="field"><label>必要になるまでの年数</label>
-          <div class="row"><input type="number" id="e-years" value="15" min="1" max="30" inputmode="numeric"><span class="unit">年</span></div>
-          <div class="hint">例：今0歳で18歳の進学時なら18年</div></div>
-        <div class="field"><label>想定利回り（年）</label>
-          <div class="row"><input type="number" id="e-rate" value="2" min="0" max="15" step="0.5" inputmode="decimal"><span class="unit">%</span></div></div>
-        <div class="result">
-          <div>毎月の積み立て目安</div>
-          <div class="big" id="e-out">-</div>
-          <dl>
-            <dt>利回り0%で貯める場合</dt><dd id="e-plain">-</dd>
-            <dt>今ある分が育った額（試算）</dt><dd id="e-nowfv">-</dd>
-          </dl>
-        </div>
-      </div>
+      <a class="card" href="kyoiku/"><span class="tag">教育費</span><h3>教育費の見える化シミュレーター</h3><p>お子さんごとの進路を選ぶと、年ごとの教育費の山と、今の準備でどこまで届くかが見えます。</p><span class="go">シミュレーターを開く →</span></a>
     </div>
 
     <!-- 資産形成 -->
@@ -133,16 +113,6 @@ function calcKakei() {
   document.getElementById('k-plain').textContent = man(plain);
   document.getElementById('k-gain').textContent = man(fv - plain);
 }
-function calcKyoiku() {
-  const goal = num('e-goal') * 10000, now = num('e-now') * 10000, y = num('e-years'), r = num('e-rate');
-  const nowFv = fvLump(now, r, y), rest = Math.max(0, goal - nowFv);
-  const n = Math.round(y * 12), i = r / 100 / 12;
-  const pmt = n === 0 ? 0 : (i === 0 ? rest / n : rest * i / (Math.pow(1 + i, n) - 1));
-  const plain = n === 0 ? 0 : Math.max(0, goal - now) / n;
-  document.getElementById('e-out').textContent = yen(pmt) + ' / 月';
-  document.getElementById('e-plain').textContent = yen(plain) + ' / 月';
-  document.getElementById('e-nowfv').textContent = man(nowFv);
-}
 function calcShisan() {
   const m = num('s-monthly'), init = num('s-init') * 10000, y = num('s-years'), r = num('s-rate');
   const fv = fvMonthly(m, r, y) + fvLump(init, r, y);
@@ -154,7 +124,7 @@ function calcShisan() {
   document.getElementById('s-bar-p').style.width = (principal / total * 100) + '%';
   document.getElementById('s-bar-g').style.width = (gain / total * 100) + '%';
 }
-function calcAll() { calcKakei(); calcKyoiku(); calcShisan(); }
+function calcAll() { calcKakei(); calcShisan(); }
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', calcAll));
 
 function showTab(name) {
@@ -162,10 +132,12 @@ function showTab(name) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tab === 'kyoiku') { location.href = 'kyoiku/'; return; }
   showTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab);
 }));
 const h = location.hash.replace('#', '');
-if (['kakei', 'kyoiku', 'shisan'].includes(h)) showTab(h);
+if (h === 'kyoiku') location.replace('kyoiku/');
+else if (['kakei', 'shisan'].includes(h)) showTab(h);
 calcAll();
 </script>
 </body>

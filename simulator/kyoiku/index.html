@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教育費の見える化シミュレーター｜YORU+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#19191c);--card:light-dark(#ffffff,#232327);--ink:light-dark(#2f2f33,#ececee);--sub:light-dark(#77767c,#a9a8ae);--line:light-dark(#e4e1da,#36363b);--navy:light-dark(#4a4a4f,#d6d6da);--gold:light-dark(#8c6a35,#c9a56a);--goldbg:light-dark(#f3eee4,#2c2924);--warn:light-dark(#a24b3f,#e08a7c);--ok:light-dark(#4f7a66,#8fc7ad);--c1:light-dark(#4a4a4f,#cfcfd4);--c2:light-dark(#a88550,#c9a56a);--c3:light-dark(#a3a2a8,#7c7b82);--c4:light-dark(#d2c2a4,#8d7c60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Shippori Mincho B1",serif;font-weight:600;letter-spacing:.04em}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sitebar{background:#fbfaf7;border-bottom:1px solid #e4e1da;position:sticky;top:0;z-index:20}
+.sitebar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 max(4vw,16px)}
+.sitebar a{color:#4a4a4f;text-decoration:none;font-size:13px}
+.sitebar .home{display:flex;align-items:center;gap:8px;font-family:"Cormorant Garamond",serif;font-size:18px;letter-spacing:.3em;color:#2f2f33}
+.sitebar .home img{width:28px;height:28px;object-fit:contain}
+.sitebar .home b{color:#8c6a35;font-weight:500;letter-spacing:0;margin-left:-.25em}
+.sitebar nav a{margin-left:14px}
+header.band{background:#fbfaf7;color:#2f2f33;text-align:center;padding-top:clamp(28px,4vw,52px);border-bottom:1px solid #e4e1da}
+.logo{display:block;margin:0 auto 18px;width:clamp(130px,16vw,170px);height:auto}
+header h1{margin:0;word-break:keep-all;font-size:clamp(24px,3.6vw,36px);line-height:1.3;text-wrap:balance;color:#3a3a3f;letter-spacing:.12em}
+.rule{width:56px;height:1px;background:#8c6a35;margin:16px auto 14px;position:relative}
+.rule::after{content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);background:#fbfaf7;padding:0 8px;color:#8c6a35;font:400 18px/1 "Cormorant Garamond",serif}
+header p{margin:0 auto;max-width:56ch;color:#6b6a70;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:1px;margin-top:28px;background:#3a3a3f;border-radius:4px;overflow:hidden;text-align:left}
+.kpi{background:#4a4a4f;color:#fff;padding:18px 20px}
+@media(max-width:600px){.kpi{padding:14px}.kpi b{font-size:26px}}
+.kpi b{display:block;font-family:"Cormorant Garamond","Shippori Mincho B1",serif;font-weight:600;font-size:clamp(30px,3.8vw,40px);line-height:1.1;white-space:nowrap;margin:4px 0 2px}
+.kpi span{font-size:13px;color:#d9d8dc;letter-spacing:.04em}
+.kpi.gold b{color:#d8b77a}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+.card h2{font-size:19px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.card h3{font-size:16px;margin:20px 0 6px;color:var(--gold)}
+label{display:block;font-size:14px;color:var(--sub);margin-top:8px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--navy)}
+.chk small{display:block;color:var(--sub)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.pri{background:var(--navy);color:var(--card)}
+.child{border:1px solid var(--line);border-radius:4px;padding:14px;margin-top:10px;border-top:3px solid var(--cc)}
+.child .top{display:flex;gap:8px;align-items:center}
+.child .top input{flex:1}
+.pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pats button{min-height:36px;font-size:13px;padding:4px 10px;border-color:var(--line);color:var(--sub)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.msg{background:var(--goldbg);border-radius:4px;border-left:2px solid var(--gold);padding:14px 16px;margin-top:14px}
+.msg p{margin:.3em 0}
+.gauge{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.gauge i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.gauge i{transition:none}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+.cal li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cal{list-style:none;margin:0;padding:0;font-size:15px}
+.cal b{white-space:nowrap}
+.note{font-size:13px;color:var(--sub)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--navy);min-height:32px}
+footer{font-size:13px;color:var(--sub)}
+footer a{color:var(--navy)}
+.scroll{overflow-x:auto}
+.cta{background:#4a4a4f;color:#f7f6f3;border-radius:6px;padding:28px 22px;text-align:center;margin-top:24px;border:1px solid #8c6a35}
+.cta h2{font-size:20px;margin:0 0 8px}
+.cta p{color:#ddd4c4;font-size:14px;margin:0 0 18px}
+.cta a{display:inline-block;background:#f7f6f3;color:#2f2f33;font-weight:700;text-decoration:none;border-radius:40px;padding:14px 28px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="sitebar"><div class="wrap">
+  <a class="home" href="../../"><img src="../../assets/mark.png" alt="">YORU<b>+</b></a>
+  <nav><a href="../">シミュレーター</a><a href="../../seminar/">セミナー</a></nav>
+</div></div>
+<header class="band"><div class="wrap">
+  <img class="logo" alt="YORU＋" src="../../assets/logo_full.png">
+  <h1>教育費の<wbr>見える化<wbr>シミュレーター</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p>「いくら・いつ・どうやって」を1枚に。子どもごとの進路を選ぶと、年ごとの教育費の山と、今の準備でどこまで届くかが見えます。</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="grid">
+  <section class="card" aria-label="入力">
+    <h2>お子さんと進路</h2>
+    <div id="kids"></div>
+    <div class="pats"><button id="addKid" type="button">＋ お子さんを追加</button></div>
+
+    <h3>いまの準備</h3>
+    <div class="row2">
+      <div><label for="sav">教育用の貯蓄（万円）</label><input id="sav" type="number" min="0" step="10" inputmode="decimal"></div>
+      <div><label for="mon">毎月の積立（円）</label><input id="mon" type="number" min="0" step="1000" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div><label for="ret">想定の運用利回り（年%）</label><input id="ret" type="number" min="0" max="8" step="0.5" inputmode="decimal"></div>
+      <div><label for="gak">学資保険など 18歳の受取（万円/人）</label><input id="gak" type="number" min="0" step="10" inputmode="decimal"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="jidou"><span>児童手当をそのまま教育資金に回す<small>0〜2歳 月1.5万円、3歳〜高校生年代 月1万円、第3子以降 月3万円で計算</small></span></label>
+
+    <h3>考え方の設定</h3>
+    <label for="mode">貯蓄でまかなう範囲</label>
+    <select id="mode"><option value="univ">大学など（入学金・学費・仕送り）を貯蓄で、高校までは毎月の家計から</option><option value="all">すべての教育費を貯蓄から</option></select>
+    <label for="inf">物価・学費の上昇（年%）</label>
+    <input id="inf" type="number" min="0" max="5" step="0.5" inputmode="decimal">
+    <label class="chk"><input type="checkbox" id="hs"><span>私立高校の授業料支援（2026年度〜）を反映<small>私立の年額から最大33.8万円を差し引く目安（支給上限45.72万円と旧制度の基本額11.88万円の差）</small></span></label>
+    <label class="chk"><input type="checkbox" id="tashi"><span>大学の多子世帯支援を反映<small>扶養する子が3人以上いる年は、授業料を年最大54万円（国公立）／70万円（私立）、入学金を28万／26万円減額</small></span></label>
+
+    <details><summary>年額の目安を自分で書き換える</summary>
+      <p class="note">はじめは公的調査の平均値が入っています（単位：万円/年）。志望校や塾の金額がわかったら書き換えてください。</p>
+      <div id="baseEdit"></div>
+      <button type="button" id="resetBase">調査の平均値に戻す</button>
+    </details>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2 id="chartTitle">年ごとの教育費</h2>
+      <div class="legend" id="legend"></div>
+      <div class="fig" id="fig1"><svg id="svg1" role="img" aria-label="年ごとの教育費の積み上げグラフ"></svg></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>教育資金の残高の動き</h2>
+      <p class="note" style="margin:0">貯蓄＋積立＋（設定した場合）児童手当・学資保険から、貯蓄でまかなう教育費を引いた残りです。点線は「毎月あといくら足せば届くか」の積立にした場合。</p>
+      <div class="fig" id="fig2" style="min-height:240px"><svg id="svg2" role="img" aria-label="教育資金の残高の推移"></svg></div>
+    </div>
+      <section class="card" style="margin-top:20px"><h2>まとまったお金カレンダー</h2>
+    <p class="note" style="margin-top:0">毎月の費用とは別に「この年度にまとまって出る」お金。入学準備（制服・指定用品など）や受験の年は、想定より多くなりやすい時期です。</p>
+    <ul class="cal" id="cal"></ul></section>
+  </section>
+</div>
+
+<div class="cols">
+
+  <section class="card" style="grid-column:1/-1"><h2>お子さんごとの内訳</h2>
+    <div class="scroll"><table id="tbl"></table></div>
+    <div class="pats"><button type="button" class="pri" id="copy">結果をテキストでコピー</button><span class="note" id="copied" aria-live="polite"></span></div>
+  </section>
+</div>
+
+<div class="cta">
+  <h2>この結果をもとに、あなた専用のプランを</h2>
+  <p>「うちの場合はどう準備すればいい？」と思ったら、気軽にご相談ください。<br>初回60分・無料・Zoomオンライン</p>
+  <a href="https://line.me/R/oaMessage/@248skrtp/?%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87">LINEで個別相談する</a>
+</div>
+
+<footer style="margin-top:24px">
+  <p>※ 金額は平均値をもとにした目安です。実際の費用は学校・地域・ご家庭の選択で変わります。運用の利回りは仮定で、元本を約束するものではありません。保育料と0〜2歳の費用、習い事以外の生活費（養育費）は含めていません。</p>
+  <p>出典：文部科学省「令和5年度 子供の学習費調査」（幼稚園〜高校の学習費総額。学校教育費・給食費・塾や習い事などの学校外活動費を含む。2026年1月に一部訂正あり）／日本政策金融公庫「令和3年度 教育費負担の実態調査」（大学の入学費用・在学費用・自宅外通学の仕送りと開始費用）／文部科学省 高等学校等就学支援金（2026年度新制度）・高等教育の修学支援新制度（多子世帯支援）／こども家庭庁 児童手当（2024年10月〜）</p>
+  <p><a href="../../">YORU+ トップへ戻る</a></p>
+  <p style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.3em;color:var(--navy)">YORU<span style="color:var(--gold)">+</span></p>
+</footer>
+</div></main>
+
+<script>
+{
+const KEY='eduSim.v1';
+const BASE0={k:[18.5,34.7],e:[33.6,182.8],j:[54.2,156.0],h:[59.8,103.0],
+  uIn:{pub:67.2,lib:81.8,sci:88.8},uYr:{pub:103.5,lib:152.0,sci:183.2},
+  awayYr:95.8,awayStart:38.4,prepE:5,prepJ:8,prepH:10,examJ:0,examH:0};
+const BL={k:'幼稚園',e:'小学校',j:'中学校',h:'高校'};
+const UNI={none:'大学には進まない／未定',pub:'国公立大学',lib:'私立大学 文系',sci:'私立大学 理系'};
+const COL=['--c1','--c2','--c3','--c4'];
+const FY=2026;
+let S;
+const def=()=>({kids:[{name:'第1子',age:5,k:1,e:0,j:0,h:0,u:'lib',away:0},{name:'第2子',age:2,k:1,e:0,j:0,h:1,u:'pub',away:1}],
+  sav:150,mon:20000,ret:3,gak:0,jidou:true,mode:'univ',inf:1,hs:true,tashi:true,base:JSON.parse(JSON.stringify(BASE0))});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.kids)S=def();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const man=v=>{const r=Math.round(v);return r>=10000?(r/10000).toFixed(2).replace(/\.?0+$/,'')+'億円':r.toLocaleString()+'万円'};
+const yen=v=>Math.round(v).toLocaleString()+'円';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- 入力UI ---------- */
+const ageOpt=a=>a<0?`${-a}年後に生まれる予定`:`いま ${a}歳`;
+function kidHTML(c,i){
+  const sel=(key,opts)=>`<select data-i="${i}" data-k="${key}" aria-label="${key}">${opts.map(([v,t])=>`<option value="${v}"${String(c[key])===String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
+  const pp=[[0,'公立'],[1,'私立']];
+  const ages=[];for(let a=-3;a<=21;a++)ages.push([a,ageOpt(a)]);
+  return `<div class="child" style="--cc:var(${COL[i%4]})">
+   <div class="top"><input data-i="${i}" data-k="name" value="${esc(c.name)}" aria-label="呼び名">${S.kids.length>1?`<button type="button" data-del="${i}" aria-label="削除">削除</button>`:''}</div>
+   <label>年齢</label>${sel('age',ages)}
+   <div class="row2"><div><label>幼稚園</label>${sel('k',pp)}</div><div><label>小学校</label>${sel('e',pp)}</div></div>
+   <div class="row2"><div><label>中学校</label>${sel('j',pp)}</div><div><label>高校</label>${sel('h',pp)}</div></div>
+   <label>高校のあと</label>${sel('u',Object.entries(UNI))}
+   ${c.u!=='none'?`<label>大学の住まい</label>${sel('away',[[0,'自宅から通う'],[1,'ひとり暮らし（仕送りあり）']])}`:''}
+   <div class="pats"><button type="button" data-pat="0,0,0,0" data-i="${i}">ずっと公立</button><button type="button" data-pat="1,0,0,1" data-i="${i}">高校から私立</button><button type="button" data-pat="1,0,1,1" data-i="${i}">中学から私立</button><button type="button" data-pat="1,1,1,1" data-i="${i}">ずっと私立</button></div>
+  </div>`;
+}
+function renderKids(){$('kids').innerHTML=S.kids.map(kidHTML).join('');$('addKid').hidden=S.kids.length>=4}
+$('kids').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(k==null)return;
+  S.kids[i][k]=k==='name'||k==='u'?t.value:+t.value;if(k==='u')renderKids();update()});
+$('kids').addEventListener('input',e=>{const t=e.target;if(t.dataset.k==='name'){S.kids[+t.dataset.i].name=t.value;update(false)}});
+$('kids').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.del!=null){S.kids.splice(+t.dataset.del,1);renderKids();update()}
+  if(t.dataset.pat){const[k,e1,j,h]=t.dataset.pat.split(',').map(Number);Object.assign(S.kids[+t.dataset.i],{k,e:e1,j,h});renderKids();update()}});
+$('addKid').onclick=()=>{const last=S.kids[S.kids.length-1];S.kids.push({name:'第'+(S.kids.length+1)+'子',age:Math.max(-3,(last?last.age:2)-3),k:1,e:0,j:0,h:0,u:'pub',away:0});renderKids();update()};
+const fields=[['sav','n'],['mon','n'],['ret','n'],['gak','n'],['inf','n'],['mode','s'],['jidou','b'],['hs','b'],['tashi','b']];
+function fillFields(){for(const[f,t]of fields){const el=$(f);if(t==='b')el.checked=!!S[f];else el.value=S[f]}}
+for(const[f,t]of fields)$(f).addEventListener(t==='b'||t==='s'?'change':'input',e=>{const el=e.target;S[f]=t==='b'?el.checked:t==='s'?el.value:Math.max(0,+el.value||0);update()});
+
+const BED=[['k',0,'幼稚園 公立'],['k',1,'幼稚園 私立'],['e',0,'小学校 公立'],['e',1,'小学校 私立'],['j',0,'中学校 公立'],['j',1,'中学校 私立'],['h',0,'高校 公立'],['h',1,'高校 私立'],
+ ['uYr','pub','国公立大 在学費用/年'],['uYr','lib','私立文系 在学費用/年'],['uYr','sci','私立理系 在学費用/年'],['uIn','pub','国公立大 入学費用'],['uIn','lib','私立文系 入学費用'],['uIn','sci','私立理系 入学費用'],
+ ['awayYr',null,'ひとり暮らし 仕送り/年'],['awayStart',null,'ひとり暮らし 開始費用'],['prepE',null,'小学校 入学準備'],['prepJ',null,'中学校 入学準備'],['prepH',null,'高校 入学準備'],['examJ',null,'中3 受験の上乗せ（塾の講習・受験料）'],['examH',null,'高3 受験の上乗せ（塾・予備校・受験料）']];
+function renderBase(){$('baseEdit').innerHTML='<div class="row2">'+BED.map(([a,b,l],n)=>{const v=b==null?S.base[a]:S.base[a][b];return `<div><label for="b${n}">${l}</label><input id="b${n}" data-n="${n}" type="number" min="0" step="0.1" inputmode="decimal" value="${v}"></div>`}).join('')+'</div><p class="note">入学準備・受験の上乗せは調査に別項目がないため、仮の金額（または0）です。学校の案内や塾の見積もりで書き換えてください。</p>'}
+$('baseEdit').addEventListener('input',e=>{const n=e.target.dataset.n;if(n==null)return;const[a,b]=BED[+n];const v=Math.max(0,+e.target.value||0);if(b==null)S.base[a]=v;else S.base[a][b]=v;update()});
+$('resetBase').onclick=()=>{S.base=JSON.parse(JSON.stringify(BASE0));renderBase();update()};
+
+/* ---------- 計算 ---------- */
+function calc(extraMon=0){
+  const B=S.base,inf=S.inf/100,r=S.ret/100;
+  const T=Math.max(1,...S.kids.map(c=>22-c.age));
+  const order=S.kids.map((c,i)=>i).sort((a,b)=>S.kids[b].age-S.kids[a].age);
+  const rank=[];order.forEach((ix,n)=>rank[ix]=n);
+  const years=[],events=[],per=S.kids.map(()=>({k:0,e:0,j:0,h:0,u:0,tot:0}));
+  let bal=S.sav,minBal=Infinity,minT=0,firstNeg=-1,totalAll=0,totalFund=0,householdPeak=0,householdSum=0,householdYears=0;
+  for(let t=0;t<T;t++){
+    const f=(1+inf)**t,deps=S.kids.filter(c=>c.age+t>=0&&c.age+t<=21).length;
+    const row={t,parts:[],fund:0,house:0};
+    let allow=0,gak=0;
+    S.kids.forEach((c,i)=>{
+      const a=c.age+t;let v=0,uni=0,stg=null;
+      if(a>=3&&a<=5){v=B.k[c.k];stg='k'}
+      else if(a>=6&&a<=11){v=B.e[c.e];stg='e';if(a===6){v+=B.prepE;if(B.prepE)events.push([t,c,i,'小学校 入学準備',B.prepE*f])}}
+      else if(a>=12&&a<=14){v=B.j[c.j];stg='j';if(a===12){v+=B.prepJ;if(B.prepJ)events.push([t,c,i,'中学校 入学準備',B.prepJ*f])}if(a===14&&B.examJ){v+=B.examJ;events.push([t,c,i,'高校受験の年（中3）',B.examJ*f])}}
+      else if(a>=15&&a<=17){v=B.h[c.h];if(c.h===1&&S.hs)v=Math.max(B.h[0],v-33.84);stg='h';if(a===15){v+=B.prepH;if(B.prepH)events.push([t,c,i,'高校 入学準備',B.prepH*f])}if(a===17&&B.examH){v+=B.examH;events.push([t,c,i,'大学受験の年（高3）',B.examH*f])}}
+      v*=f;
+      if(a>=18&&a<=21&&c.u!=='none'){
+        const pub=c.u==='pub';let yr=B.uYr[c.u]*f,ent=a===18?B.uIn[c.u]*f:0;
+        if(S.tashi&&deps>=3){yr=Math.max(0,yr-(pub?54:70));if(ent)ent=Math.max(0,ent-(pub?28:26))}
+        uni=yr+ent;
+        if(c.away){uni+=B.awayYr*f;if(a===18)uni+=B.awayStart*f}
+        if(a===18)events.push([t,c,i,UNI[c.u]+' 入学（入学費用＋1年目'+(c.away?'・ひとり暮らし開始':'')+'）',ent+(c.away?B.awayStart*f:0)+yr+(c.away?B.awayYr*f:0)]);
+        stg='u';
+      }
+      const tot=v+uni;
+      if(stg){per[i][stg]+=tot;per[i].tot+=tot}
+      row.parts.push(tot);
+      const fundPart=S.mode==='all'?tot:uni;
+      row.fund+=fundPart;row.house+=tot-fundPart;
+      if(S.jidou&&a>=0&&a<=17)allow+=rank[i]>=2?36:(a<=2?18:12);
+      if(a===18)gak+=S.gak;
+    });
+    totalAll+=row.parts.reduce((x,y)=>x+y,0);totalFund+=row.fund;
+    if(row.house>0){householdPeak=Math.max(householdPeak,row.house);householdSum+=row.house;householdYears++}
+    bal=bal*(1+r)+(S.mon+extraMon)*12/10000+allow+gak-row.fund;
+    row.bal=bal;if(bal<minBal){minBal=bal;minT=t}if(bal<0&&firstNeg<0)firstNeg=t;
+    years.push(row);
+  }
+  return{years,events,per,T,totalAll,totalFund,minBal,minT,firstNeg,householdPeak,householdAvg:householdYears?householdSum/householdYears:0};
+}
+function needExtra(){if(calc().minBal>=0)return 0;let lo=0,hi=2000000;for(let n=0;n<40;n++){const m=(lo+hi)/2;if(calc(m).minBal>=0)hi=m;else lo=m}return Math.ceil(hi/100)*100}
+
+/* ---------- 描画 ---------- */
+function bars(R){
+  const s=$('svg1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const narrow=W<520,pl=narrow?40:56,pr=10,pt=26,pb=narrow?30:40,iw=W-pl-pr,ih=H-pt-pb;
+  const max=Math.max(10,...R.years.map(y=>y.parts.reduce((a,b)=>a+b,0)));
+  const step=max>400?100:max>200?50:max>80?20:10,top=Math.ceil(max/step)*step;
+  const bw=iw/R.T,ink=cssv('--sub'),line=cssv('--line');
+  let g='';
+  for(let v=0;v<=top;v+=step){const y=pt+ih-v/top*ih;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${line}"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="12" fill="${ink}">${v}</text>`}
+  g+=`<text x="${pl-6}" y="${pt-10}" text-anchor="end" font-size="12" fill="${ink}">万円</text>`;
+  let peak=R.years[0],pv=0;R.years.forEach(y=>{const v=y.parts.reduce((a,b)=>a+b,0);if(v>pv){pv=v;peak=y}});
+  R.years.forEach((y,t)=>{let acc=0;const x=pl+t*bw+bw*.12,w=Math.max(1,bw*.76);
+    y.parts.forEach((v,i)=>{if(v<=0)return;const h=v/top*ih;g+=`<rect x="${x}" y="${pt+ih-(acc+v)/top*ih}" width="${w}" height="${h}" fill="${cssv(COL[i%4])}" rx="1"><title>${FY+t}年度 ${esc(S.kids[i].name)}：${man(v)}</title></rect>`;acc+=v});
+    const every=narrow?(R.T>12?4:2):(R.T>16?2:1);
+    if(t%every===0)g+=`<text x="${x+w/2}" y="${H-pb+16}" text-anchor="middle" font-size="12" fill="${ink}">${narrow?"'"+String(FY+t).slice(2):FY+t}</text>`;
+  });
+  if(pv>0){const x=pl+peak.t*bw+bw/2,y=pt+ih-pv/top*ih;const lx=Math.min(Math.max(x,pl+60),W-pr-60);
+    g+=`<text x="${lx}" y="${Math.max(14,y-8)}" text-anchor="middle" font-size="13" font-weight="600" fill="${cssv('--gold')}">＋ 山の頂上 ${man(pv)}</text>`}
+  if(!narrow)g+=`<text x="${pl+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${ink}">年度</text>`;
+  s.innerHTML=g;
+}
+function balChart(R,R2){
+  const s=$('svg2'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const narrow=W<520,pl=narrow?44:60,pr=18,pt=28,pb=28,iw=W-pl-pr,ih=H-pt-pb;
+  const vals=[S.sav,...R.years.map(y=>y.bal),...(R2?R2.years.map(y=>y.bal):[])];
+  let mx=Math.max(10,...vals),mn=Math.min(0,...vals);const span=mx-mn||1;
+  const X=t=>pl+t/(R.T)*iw,Y=v=>pt+(mx-v)/span*ih,ink=cssv('--sub');
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="${cssv('--line')}" stroke-width="2"/>`;
+  [mx,0,mn].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>g+=`<text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${ink}">${Math.round(v)}</text>`);
+  const path=rr=>'M'+[[0,S.sav],...rr.years.map(y=>[y.t+1,y.bal])].map(([t,v])=>`${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('L');
+  if(mn<0)g+=`<rect x="${pl}" y="${Y(0)}" width="${iw}" height="${Y(mn)-Y(0)}" fill="${cssv('--warn')}" opacity=".08"/>`;
+  if(R2)g+=`<path d="${path(R2)}" fill="none" stroke="${cssv('--gold')}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  g+=`<path d="${path(R)}" fill="none" stroke="${cssv('--navy')}" stroke-width="3"/>`;
+  const ev=narrow?4:2;for(let t=0;t<=R.T;t+=ev)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="${t>R.T-ev?'end':'middle'}" font-size="12" fill="${ink}">${narrow?"'"+String(FY+t).slice(2):FY+t}</text>`;
+  g+=`<text x="4" y="12" font-size="12" fill="${ink}">万円</text>`;
+  s.innerHTML=g;
+}
+let LAST=null;
+function update(persist=true){
+  if(persist)save();
+  const R=calc(),ex=needExtra(),R2=ex?calc(ex):null;LAST={R,ex};
+  const peakY=R.years.reduce((p,y)=>{const v=y.parts.reduce((a,b)=>a+b,0);return v>p.v?{v,t:y.t}:p},{v:0,t:0});
+  const cover=R.totalFund>0?Math.min(100,Math.round((1-Math.max(0,-R.minBal)/R.totalFund)*100)):100;
+  $('kpis').innerHTML=`<div class="kpi"><span>${S.kids.length}人分の教育費 総額（目安）</span><b>${man(R.totalAll)}</b></div>
+   <div class="kpi gold"><span>うち貯蓄でまかなう分</span><b>${man(R.totalFund)}</b></div>
+   <div class="kpi"><span>いちばん重い年</span><b>${FY+peakY.t}年度</b><span>${man(peakY.v)}</span></div>
+   <div class="kpi gold"><span>${ex?'届くまで 毎月あと':'今のペースで'}</span><b>${ex?'約'+yen(ex):'届く見込み'}</b></div>`;
+  $('legend').innerHTML=S.kids.map((c,i)=>`<span><i style="background:var(${COL[i%4]})"></i>${esc(c.name)}</span>`).join('');
+  const neg=R.firstNeg>=0;
+  $('msg').innerHTML=`<p><b>準備できている割合：${cover}%</b></p><div class="gauge" aria-hidden="true"><i style="width:${cover}%"></i></div>
+   ${neg?`<p>今の設定だと、<b>${FY+R.firstNeg}年度</b>ごろに教育資金が足りなくなる見込みです。毎月の積立を<b>あと約${yen(ex)}</b>増やすと、最後まで届く計算になります。</p>`
+   :`<p>今の設定で、貯蓄でまかなう分は最後まで届く見込みです。いちばん少ないときでも約${man(R.minBal)}残ります。</p>`}
+   ${S.mode==='univ'&&R.householdPeak>0?`<p>高校までの費用は毎月の家計から：平均 月約${yen(R.householdAvg/12*10000)}、いちばん多い年で 月約${yen(R.householdPeak/12*10000)}。</p>`:''}
+   <p class="note">山が重なる年は、きょうだいの進学時期が近いところ。早めに見えていれば、積立の増やし方や進路の話し合いの時間がとれます。</p>`;
+  const ev=R.events.sort((a,b)=>a[0]-b[0]);
+  $('cal').innerHTML=ev.length?ev.map(([t,c,i,l,v])=>`<li><b>${FY+t}年度</b><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(${COL[i%4]});margin-right:6px"></i>${esc(c.name)}：${esc(l)}</span><b>${man(v)}</b></li>`).join(''):'<li><span></span><span>この期間に大きな節目はありません</span><span></span></li>';
+  $('tbl').className='stack';
+  $('tbl').innerHTML=`<thead><tr><th>呼び名</th><th class="n">幼稚園</th><th class="n">小学校</th><th class="n">中学校</th><th class="n">高校</th><th class="n">大学など</th><th class="n">合計</th></tr></thead><tbody>`+
+   R.per.map((p,i)=>`<tr><td>${esc(S.kids[i].name)}</td>${['k','e','j','h','u','tot'].map(k=>`<td class="n">${p[k]?man(p[k]):'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('tbl').querySelectorAll('td').forEach(td=>td.removeAttribute('data-l'));
+  $('chartTitle').textContent=`年ごとの教育費（${FY}年度〜${FY+R.T-1}年度）`;
+  bars(R);balChart(R,R2);
+}
+$('copy').onclick=async()=>{if(!LAST)return;const{R,ex}=LAST;
+  const txt=[`【教育費シミュレーション】`,...S.kids.map((c,i)=>`${c.name}（${ageOpt(c.age)}）：${['k','e','j','h'].map(k=>BL[k]+(c[k]?'私立':'公立')).join('・')}／${UNI[c.u]}${c.u!=='none'&&c.away?'（ひとり暮らし）':''}　計${man(R.per[i].tot)}`),
+   `総額の目安：${man(R.totalAll)}（うち貯蓄でまかなう分 ${man(R.totalFund)}）`,ex?`届くまで毎月あと約${yen(ex)}の積立`:'今のペースで届く見込み',`※平均値をもとにした目安です`].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='コピーしました'}catch(e){$('copied').textContent='コピーできませんでした'}};
+const ro1=new ResizeObserver(()=>LAST&&bars(LAST.R));ro1.observe($('fig1'));
+const ro2=new ResizeObserver(()=>LAST&&balChart(LAST.R,LAST.ex?calc(LAST.ex):null));ro2.observe($('fig2'));
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>update(false));
+new MutationObserver(()=>update(false)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+renderKids();fillFields();renderBase();update(false);
+}
+</script>
+</body>
+</html>
